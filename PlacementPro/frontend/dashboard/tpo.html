@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TPO Dashboard — PlacementPro</title>
+  <link rel="stylesheet" href="../assets/css/main.css"/>
+  <link rel="stylesheet" href="../assets/css/animations.css"/>
+  <link rel="stylesheet" href="../assets/css/responsive.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    .criteria-engine { background: rgba(168,85,247,0.05); border: 1px solid rgba(168,85,247,0.15); border-radius: var(--radius-lg); padding: 24px; }
+    .criteria-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .criteria-result { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: rgba(168,85,247,0.1); border: 1px solid rgba(168,85,247,0.25); border-radius: var(--radius-md); }
+    .criteria-count { font-family: var(--font-display); font-size: 2.2rem; font-weight: 800; color: var(--clr-purple-light); }
+    .branch-btn { padding: 6px 14px; border-radius: 100px; border: 1px solid var(--clr-border); background: transparent; color: var(--clr-text-muted); font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .branch-btn.selected { background: rgba(168,85,247,0.15); border-color: var(--clr-purple); color: var(--clr-purple-light); }
+    .tab-bar { display: flex; gap: 4px; border-bottom: 1px solid var(--clr-border); margin-bottom: 24px; }
+    .tab-btn { padding: 10px 18px; background: none; border: none; color: var(--clr-text-muted); font-weight: 600; font-size: 0.875rem; border-bottom: 2px solid transparent; transition: all 0.2s; cursor: pointer; }
+    .tab-btn.active { color: var(--clr-purple-light); border-bottom-color: var(--clr-purple); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .chart-box { background: var(--clr-bg-card); border: 1px solid var(--clr-border); border-radius: var(--radius-lg); padding: 20px; height: 300px; display: flex; flex-direction: column; }
+    .chart-box canvas { flex: 1; }
+    .chart-label { font-weight: 700; font-size: 0.9rem; margin-bottom: 16px; }
+    .company-logo { width: 32px; height: 32px; border-radius: 8px; background: var(--grad-primary); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; color: #fff; }
+    @media (max-width:768px) { .charts-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">🎯</div>
+        <div>
+          <div class="sidebar-title">PlacementPro</div>
+          <div class="sidebar-subtitle">TPO Admin</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section-label">Overview</div>
+        <div class="sidebar-nav-item active" onclick="switchTab('analytics', this)"><span class="nav-icon">📊</span> Analytics</div>
+        <div class="sidebar-nav-item" onclick="switchTab('criteria', this)"><span class="nav-icon">🎯</span> Criteria Engine</div>
+
+        <div class="sidebar-section-label">Management</div>
+        <div class="sidebar-nav-item" onclick="switchTab('drives', this)"><span class="nav-icon">🏢</span> Drives</div>
+        <div class="sidebar-nav-item" onclick="switchTab('students', this)"><span class="nav-icon">🎓</span> Students</div>
+        <div class="sidebar-nav-item" onclick="switchTab('interviews', this)"><span class="nav-icon">📅</span> Interviews</div>
+        <div class="sidebar-nav-item" onclick="switchTab('applications', this)"><span class="nav-icon">📋</span> Applications</div>
+        <div class="sidebar-nav-item" onclick="switchTab('companies', this)"><span class="nav-icon">🏛️</span> Companies</div>
+        <div class="sidebar-section-label">Settings</div>
+        <div class="sidebar-nav-item" onclick="switchTab('profile', this)"><span class="nav-icon">👤</span> My Profile</div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar">TP</div>
+          <div><div class="user-name">TPO Admin</div><div class="user-role">ADMINISTRATOR</div></div>
+        </div>
+        <button class="btn btn-secondary btn-sm w-full" style="justify-content:center" data-logout>🚪 Logout</button>
+      </div>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- MAIN -->
+    <main class="main-content">
+      <div class="page-header-inner" style="margin-bottom:28px">
+        <div>
+          <button class="btn btn-secondary btn-sm" id="sidebar-toggle" style="display:none">☰</button>
+          <h1 class="page-title" id="page-title">Analytics Dashboard</h1>
+          <p class="page-subtitle" id="page-subtitle">Real-time placement insights</p>
+        </div>
+        <div id="page-actions" style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm" data-modal="add-drive-modal">+ New Drive</button>
+          <button class="btn btn-secondary btn-sm" data-modal="add-company-modal">+ Add Company</button>
+        </div>
+      </div>
+
+      <!-- ─── ANALYTICS TAB ─── -->
+      <div class="tab-content active" id="tab-analytics">
+        <div class="stats-grid stagger-children" id="stats-grid">
+          <div class="stat-card"><span class="stat-icon">🎓</span><div class="stat-value" id="stat-students">—</div><div class="stat-label">Total Students</div></div>
+          <div class="stat-card"><span class="stat-icon">🏆</span><div class="stat-value" id="stat-placed">—</div><div class="stat-label">Students Placed</div></div>
+          <div class="stat-card"><span class="stat-icon">🏢</span><div class="stat-value" id="stat-drives">—</div><div class="stat-label">Active Drives</div></div>
+          <div class="stat-card"><span class="stat-icon">💰</span><div class="stat-value" id="stat-package">—</div><div class="stat-label">Avg. Package</div></div>
+        </div>
+        <div class="charts-grid chart-container">
+          <div class="chart-box"><div class="chart-label">Branch-wise Placement</div><canvas id="branchChart"></canvas></div>
+          <div class="chart-box"><div class="chart-label">Monthly Placement Trend</div><canvas id="trendChart"></canvas></div>
+          <div class="chart-box"><div class="chart-label">Application Status Split</div><canvas id="statusChart"></canvas></div>
+          <div class="chart-box"><div class="chart-label">Top Hiring Companies</div><canvas id="companyChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- ─── CRITERIA ENGINE TAB ─── -->
+      <div class="tab-content" id="tab-criteria">
+        <div class="criteria-engine">
+          <h3 style="font-weight:700;margin-bottom:18px">🎯 Eligibility Criteria Engine</h3>
+          <div class="criteria-row">
+            <div class="form-group" style="margin:0">
+              <label class="form-label">Minimum CGPA</label>
+              <input type="range" id="cr-cgpa" min="0" max="10" step="0.5" value="7" class="form-input" style="padding:8px 0;cursor:pointer"/>
+              <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--clr-text-muted);margin-top:4px"><span>0.0</span><span id="cr-cgpa-val" style="color:var(--clr-purple-light);font-weight:700">7.0</span><span>10.0</span></div>
+            </div>
+            <div class="form-group" style="margin:0">
+              <label class="form-label">Max Backlogs</label>
+              <input type="range" id="cr-backlogs" min="0" max="10" step="1" value="0" class="form-input" style="padding:8px 0;cursor:pointer"/>
+              <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--clr-text-muted);margin-top:4px"><span>0</span><span id="cr-backlogs-val" style="color:var(--clr-purple-light);font-weight:700">0</span><span>10</span></div>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:16px">
+            <label class="form-label">Eligible Branches</label>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px" id="branch-btns">
+              <button class="branch-btn selected" data-branch="Computer Science">Computer Science</button>
+              <button class="branch-btn selected" data-branch="Information Technology">Information Technology</button>
+              <button class="branch-btn" data-branch="Electronics">Electronics</button>
+              <button class="branch-btn" data-branch="Mechanical Engineering">Mechanical Engineering</button>
+              <button class="branch-btn" data-branch="Civil Engineering">Civil Engineering</button>
+              <button class="branch-btn" data-branch="Mathematics">Mathematics</button>
+            </div>
+          </div>
+          <div class="criteria-result">
+            <div>
+              <div class="criteria-count" id="eligible-count">—</div>
+              <div style="color:var(--clr-text-muted);font-size:0.875rem">Eligible Students</div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-secondary btn-sm" id="preview-btn">👁 Preview</button>
+              <button class="btn btn-primary btn-sm" id="notify-from-criteria">🔔 Notify All</button>
+            </div>
+          </div>
+        </div>
+        <!-- Preview student list -->
+        <div class="table-container" id="criteria-preview" style="margin-top:20px;display:none">
+          <div class="table-header"><span class="table-title">Eligible Students Preview</span></div>
+          <table class="data-table" id="criteria-table">
+            <thead><tr><th>Name</th><th>Branch</th><th>CGPA</th><th>Backlogs</th><th>Email</th></tr></thead>
+            <tbody id="criteria-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── DRIVES TAB ─── -->
+      <div class="tab-content" id="tab-drives">
+        <div class="table-container">
+          <div class="table-header">
+            <span class="table-title">Recruitment Drives</span>
+            <button class="btn btn-primary btn-sm" data-modal="add-drive-modal">+ New Drive</button>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Company</th><th>Title</th><th>Package</th><th>Min CGPA</th><th>Deadline</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="drives-tbody"><tr><td colspan="7" style="text-align:center;padding:32px;color:var(--clr-text-muted)"><div class="spinner" style="margin:0 auto"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── STUDENTS TAB ─── -->
+      <div class="tab-content" id="tab-students">
+        <div class="table-container">
+          <div class="table-header">
+            <span class="table-title">All Students</span>
+            <div class="search-box"><span class="search-icon">🔍</span><input type="text" id="student-search" placeholder="Search name / branch..." /></div>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Branch</th><th>CGPA</th><th>Backlogs</th><th>Email</th><th>Verified</th><th>Actions</th></tr></thead>
+            <tbody id="students-tbody"><tr><td colspan="7" style="text-align:center;padding:32px"><div class="spinner" style="margin:0 auto"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── INTERVIEWS TAB ─── -->
+      <div class="tab-content" id="tab-interviews">
+        <div class="tab-section-header">
+          <h3>Interview Schedule</h3>
+          <button class="btn btn-primary btn-sm" data-modal="schedule-interview-modal">+ Schedule Interview</button>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Student</th><th>Company</th><th>Type</th><th>Date & Time</th><th>Venue</th><th>Mode</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="interviews-tbody"><tr><td colspan="8" style="text-align:center;padding:32px"><div class="spinner" style="margin:0 auto"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── APPLICATIONS TAB ─── -->
+      <div class="tab-content" id="tab-applications">
+        <div class="tab-section-header">
+          <h3>All Applications</h3>
+          <select id="app-drive-filter" class="form-select" style="width:220px"><option value="">All Drives</option></select>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Student</th><th>Drive</th><th>Company</th><th>Applied</th><th>Status</th><th>Update</th></tr></thead>
+            <tbody id="applications-tbody"><tr><td colspan="6" style="text-align:center;padding:32px"><div class="spinner" style="margin:0 auto"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── COMPANIES TAB ─── -->
+      <div class="tab-content" id="tab-companies">
+        <div class="table-container">
+          <div class="table-header">
+            <span class="table-title">Partner Companies</span>
+            <button class="btn btn-primary btn-sm" data-modal="add-company-modal">+ Add Company</button>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Company</th><th>Industry</th><th>Package</th><th>Description</th></tr></thead>
+            <tbody id="companies-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── PROFILE TAB ─── -->
+      <div class="tab-content" id="tab-profile">
+        <div style="max-width:600px">
+          <div style="background:var(--clr-bg-card);border:1px solid var(--clr-border);border-radius:var(--radius-lg);padding:28px">
+            <h3 style="font-weight:700;margin-bottom:20px">Admin Profile</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div class="form-group"><label class="form-label">Full Name</label><input type="text" id="ap-name" class="form-input" placeholder="TPO Admin"/></div>
+              <div class="form-group"><label class="form-label">Phone</label><input type="tel" id="ap-phone" class="form-input" placeholder="9876543210"/></div>
+              <div class="form-group"><label class="form-label">Designation</label><input type="text" id="ap-designation" class="form-input" placeholder="Placement Officer"/></div>
+              <div class="form-group"><label class="form-label">Department</label><input type="text" id="ap-dept" class="form-input" placeholder="Career Services"/></div>
+            </div>
+            <div class="form-group"><label class="form-label">Email Address</label><input type="email" id="ap-email" class="form-input" readonly style="opacity:0.6"/></div>
+            <button class="btn btn-primary btn-shimmer" onclick="saveTPOProfile()" style="margin-top:8px">💾 Save Profile</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ─── ADD DRIVE MODAL ─── -->
+  <div class="modal-overlay" id="add-drive-modal">
+    <div class="modal" style="max-width:620px">
+      <button class="modal-close">✕</button>
+      <div class="modal-title">🏢 Create Recruitment Drive</div>
+      <form id="drive-form">
+        <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><label class="form-label">Company *</label><select id="d-company" class="form-select" required><option value="">Select Company</option></select></div>
+          <div class="form-group"><label class="form-label">Job Type</label><select id="d-type" class="form-select"><option value="full-time">Full-Time</option><option value="internship">Internship</option><option value="contract">Contract</option></select></div>
+        </div>
+        <div class="form-group"><label class="form-label">Drive Title *</label><input type="text" id="d-title" class="form-input" placeholder="Software Engineer - Batch 2025" required/></div>
+        <div class="form-group"><label class="form-label">Description</label><textarea id="d-desc" class="form-textarea" rows="2" placeholder="Role description..."></textarea></div>
+        <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+          <div class="form-group"><label class="form-label">Min CGPA *</label><input type="number" id="d-cgpa" class="form-input" placeholder="7.0" min="0" max="10" step="0.5" value="6.0" required/></div>
+          <div class="form-group"><label class="form-label">Max Backlogs</label><input type="number" id="d-backlogs" class="form-input" placeholder="0" min="0" value="0"/></div>
+          <div class="form-group"><label class="form-label">Package (₹/yr)</label><input type="number" id="d-package" class="form-input" placeholder="600000"/></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Eligible Branches</label>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px" id="d-branch-btns">
+            <button type="button" class="branch-btn" data-branch="Computer Science">Computer Science</button>
+            <button type="button" class="branch-btn" data-branch="Information Technology">Information Technology</button>
+            <button type="button" class="branch-btn" data-branch="Electronics">Electronics</button>
+            <button type="button" class="branch-btn" data-branch="Mechanical Engineering">Mechanical Engineering</button>
+            <button type="button" class="branch-btn" data-branch="Civil Engineering">Civil Engineering</button>
+            <button type="button" class="branch-btn" data-branch="Mathematics">Mathematics</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><label class="form-label">Application Deadline</label><input type="datetime-local" id="d-deadline" class="form-input"/></div>
+          <div class="form-group"><label class="form-label">Drive Date</label><input type="datetime-local" id="d-date" class="form-input"/></div>
+        </div>
+        <div class="form-group"><label class="form-label">Venue</label><input type="text" id="d-venue" class="form-input" placeholder="Campus Auditorium / Virtual"/></div>
+        <button type="submit" class="btn btn-primary btn-shimmer" style="width:100%;justify-content:center;margin-top:8px">🚀 Create Drive</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ─── ADD COMPANY MODAL ─── -->
+  <div class="modal-overlay" id="add-company-modal">
+    <div class="modal">
+      <button class="modal-close">✕</button>
+      <div class="modal-title">🏛️ Add Company</div>
+      <form id="company-form">
+        <div class="form-group"><label class="form-label">Company Name *</label><input type="text" id="c-name" class="form-input" required/></div>
+        <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><label class="form-label">Industry</label><input type="text" id="c-industry" class="form-input" placeholder="Technology, Finance..."/></div>
+          <div class="form-group"><label class="form-label">Package (₹/yr)</label><input type="number" id="c-package" class="form-input"/></div>
+        </div>
+        <div class="form-group"><label class="form-label">Website</label><input type="url" id="c-website" class="form-input" placeholder="https://..."/></div>
+        <div class="form-group"><label class="form-label">Description</label><textarea id="c-desc" class="form-textarea" rows="2"></textarea></div>
+        <div class="form-group"><label class="form-label">Requirements</label><textarea id="c-req" class="form-textarea" rows="2" placeholder="DSA, System Design..."></textarea></div>
+        <button type="submit" class="btn btn-primary btn-shimmer" style="width:100%;justify-content:center;margin-top:8px">Add Company</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ─── SCHEDULE INTERVIEW MODAL ─── -->
+  <div class="modal-overlay" id="schedule-interview-modal">
+    <div class="modal">
+      <button class="modal-close">✕</button>
+      <div class="modal-title">📅 Schedule Interview</div>
+      <form id="interview-form">
+        <div class="form-group"><label class="form-label">Application ID</label><input type="number" id="i-app-id" class="form-input" placeholder="Application ID"/></div>
+        <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><label class="form-label">Interview Type</label>
+            <select id="i-type" class="form-select">
+              <option value="aptitude">Aptitude</option>
+              <option value="technical" selected>Technical</option>
+              <option value="hr">HR</option>
+              <option value="final">Final</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Mode</label>
+            <select id="i-mode" class="form-select"><option value="offline">Offline</option><option value="online">Online</option></select>
+          </div>
+        </div>
+        <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><label class="form-label">Date & Time *</label><input type="datetime-local" id="i-time" class="form-input" required/></div>
+          <div class="form-group"><label class="form-label">Duration (mins)</label><input type="number" id="i-duration" class="form-input" value="60"/></div>
+        </div>
+        <div class="form-group"><label class="form-label">Venue</label><input type="text" id="i-venue" class="form-input" placeholder="Room 101 / Zoom"/></div>
+        <div class="form-group"><label class="form-label">Interviewer Name</label><input type="text" id="i-interviewer" class="form-input" placeholder="Dr. Smith"/></div>
+        <button type="submit" class="btn btn-primary btn-shimmer" style="width:100%;justify-content:center;margin-top:8px">📅 Schedule</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="../assets/js/api-config.js"></script>
+  <script src="../assets/js/animations.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script>
+    // Auth guard
+    if (!Auth.isLoggedIn() || Auth.getRole() !== 'tpo') {
+      window.location.href = '../login.html';
+    }
+
+    let analyticsData = null, allStudents = [], allDrives = [], allInterviews = [], allApplications = [];
+
+    // ─── TAB SWITCHING ───────────────────────────────────────
+    const tabTitles = {
+      analytics: ['Analytics Dashboard','Real-time placement insights'],
+      criteria:  ['Criteria Engine','Filter students by eligibility'],
+      drives:    ['Recruitment Drives','Manage & track all drives'],
+      students:  ['Students','View and verify student profiles'],
+      interviews:['Interview Scheduler','Schedule conflict-free interviews'],
+      applications:['Applications','Review and update all applications'],
+      companies: ['Partner Companies','Manage company partnerships'],
+      profile:   ['My Profile','Update your administrator profile']
+    };
+
+    function switchTab(name, el) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.sidebar-nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById(`tab-${name}`)?.classList.add('active');
+      
+      if (el) el.classList.add('active');
+      else document.querySelector(`[onclick^="switchTab('${name}'"]`)?.classList.add('active');
+
+      document.getElementById('page-title').textContent   = tabTitles[name][0];
+      document.getElementById('page-subtitle').textContent = tabTitles[name][1];
+
+      if (name === 'analytics'   && !analyticsData) loadAnalytics();
+      if (name === 'drives'      && !allDrives.length) loadDrives();
+      if (name === 'students'    && !allStudents.length) loadStudents();
+      if (name === 'interviews'  && !allInterviews.length) loadInterviews();
+      if (name === 'applications'&& !allApplications.length) loadApplications();
+      if (name === 'companies')  loadCompanies();
+      if (name === 'profile')    loadTPOProfile();
+    }
+
+    // ─── ANALYTICS ───────────────────────────────────────────
+    async function loadAnalytics() {
+      const res = await api.get('/tpo/analytics');
+      if (!res?.ok) return;
+      analyticsData = res.data.data;
+      const s = analyticsData.summary;
+
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setVal('stat-students', s.total_students?.toLocaleString('en-IN') || '0');
+      setVal('stat-placed',   s.placed_students?.toLocaleString('en-IN') || '0');
+      setVal('stat-drives',   s.active_drives?.toLocaleString('en-IN') || '0');
+      setVal('stat-package',  s.avg_package ? '₹'+((s.avg_package/100000).toFixed(1))+' LPA' : 'N/A');
+
+      drawCharts();
+    }
+
+    function drawCharts() {
+      if (!analyticsData) return;
+      const { branch_stats, monthly_placements, top_companies } = analyticsData;
+
+      const chartOpts = { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ labels:{ color:'#9ca3af', font:{ family:'Inter' } } } } };
+
+      // Branch chart (doughnut)
+      const bCtx = document.getElementById('branchChart')?.getContext('2d');
+      if (bCtx && branch_stats?.length) {
+        new Chart(bCtx, { type:'doughnut', data:{
+          labels: branch_stats.map(b => b.branch || 'Unknown'),
+          datasets:[{ data: branch_stats.map(b => b.placed||0),
+            backgroundColor: ['rgba(168,85,247,0.8)','rgba(59,130,246,0.8)','rgba(16,185,129,0.8)','rgba(236,72,153,0.8)','rgba(245,158,11,0.8)','rgba(6,182,212,0.8)'],
+            borderColor:'rgba(0,0,0,0.3)', borderWidth:2 }]
+        }, options:{...chartOpts, cutout:'65%'} });
+      }
+
+      // Trend chart (line)
+      const tCtx = document.getElementById('trendChart')?.getContext('2d');
+      if (tCtx) {
+        const months = monthly_placements?.slice(0,6).reverse() || [];
+        new Chart(tCtx, { type:'line', data:{
+          labels: months.map(m => m.month),
+          datasets:[
+            { label:'Applications', data: months.map(m => m.applications||0), borderColor:'rgba(59,130,246,0.9)', backgroundColor:'rgba(59,130,246,0.1)', fill:true, tension:0.4 },
+            { label:'Placements',   data: months.map(m => m.placements||0),   borderColor:'rgba(168,85,247,0.9)', backgroundColor:'rgba(168,85,247,0.1)', fill:true, tension:0.4 }
+          ]
+        }, options:{...chartOpts, scales:{ x:{ grid:{ color:'rgba(255,255,255,0.04)' }, ticks:{ color:'#6b7280' } }, y:{ grid:{ color:'rgba(255,255,255,0.04)' }, ticks:{ color:'#6b7280' } } }} });
+      }
+
+      // Status split (doughnut)
+      const sCtx = document.getElementById('statusChart')?.getContext('2d');
+      if (sCtx) {
+        new Chart(sCtx, { type:'doughnut', data:{
+          labels:['Applied','Aptitude','Technical','HR','Selected','Rejected'],
+          datasets:[{ data:[30,20,15,10,15,10],
+            backgroundColor:['rgba(59,130,246,0.8)','rgba(245,158,11,0.8)','rgba(6,182,212,0.8)','rgba(168,85,247,0.8)','rgba(16,185,129,0.8)','rgba(239,68,68,0.8)'],
+            borderColor:'rgba(0,0,0,0.3)',borderWidth:2 }]
+        }, options:{...chartOpts, cutout:'65%'} });
+      }
+
+      // Company bar chart
+      const cCtx = document.getElementById('companyChart')?.getContext('2d');
+      if (cCtx) {
+        const comps = top_companies?.slice(0,5) || [];
+        new Chart(cCtx, { type:'bar', data:{
+          labels: comps.map(c => c.name),
+          datasets:[{ label:'Hires', data: comps.map(c => c.hires||0),
+            backgroundColor:'rgba(168,85,247,0.7)', borderColor:'rgba(168,85,247,1)', borderWidth:1, borderRadius:6 }]
+        }, options:{...chartOpts, indexAxis:'y', scales:{ x:{ grid:{ color:'rgba(255,255,255,0.04)' }, ticks:{ color:'#6b7280' } }, y:{ grid:{ display:false }, ticks:{ color:'#9ca3af' } } }} });
+      }
+    }
+
+    // ─── CRITERIA ENGINE ─────────────────────────────────────
+    function initCriteriaEngine() {
+      const cgpaSlider = document.getElementById('cr-cgpa');
+      const backlogsSlider = document.getElementById('cr-backlogs');
+
+      const debounce = (fn, ms=400) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+      const fetchCount = debounce(async () => {
+        const min_cgpa = parseFloat(cgpaSlider.value);
+        const max_backlogs = parseInt(backlogsSlider.value);
+        const branches = [...document.querySelectorAll('#branch-btns .branch-btn.selected')].map(b => b.dataset.branch);
+        document.getElementById('eligible-count').textContent = '…';
+        const res = await api.post('/tpo/students/filter', { min_cgpa, max_backlogs, branches });
+        if (res?.ok) document.getElementById('eligible-count').textContent = res.data.count;
+      });
+
+      cgpaSlider.addEventListener('input', () => { document.getElementById('cr-cgpa-val').textContent = parseFloat(cgpaSlider.value).toFixed(1); fetchCount(); });
+      backlogsSlider.addEventListener('input', () => { document.getElementById('cr-backlogs-val').textContent = backlogsSlider.value; fetchCount(); });
+      document.querySelectorAll('#branch-btns .branch-btn').forEach(btn => {
+        btn.addEventListener('click', () => { btn.classList.toggle('selected'); fetchCount(); });
+      });
+
+      document.getElementById('preview-btn').addEventListener('click', async () => {
+        const min_cgpa = parseFloat(cgpaSlider.value);
+        const max_backlogs = parseInt(backlogsSlider.value);
+        const branches = [...document.querySelectorAll('#branch-btns .branch-btn.selected')].map(b => b.dataset.branch);
+        const res = await api.post('/tpo/students/filter', { min_cgpa, max_backlogs, branches });
+        if (!res?.ok) return;
+        // Rebuild via students endpoint
+        const sRes = await api.get('/tpo/students');
+        if (!sRes?.ok) return;
+        const filtered = sRes.data.data.filter(s =>
+          parseFloat(s.cgpa) >= min_cgpa &&
+          parseInt(s.backlogs) <= max_backlogs &&
+          (branches.length === 0 || branches.includes(s.branch))
+        );
+        const tbody = document.getElementById('criteria-tbody');
+        tbody.innerHTML = filtered.length === 0
+          ? '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--clr-text-muted)">No students match criteria</td></tr>'
+          : filtered.map(s => `<tr><td><strong>${s.name}</strong></td><td>${s.branch||'N/A'}</td><td><span class="badge badge-green">${s.cgpa}</span></td><td>${s.backlogs}</td><td class="text-muted">${s.email}</td></tr>`).join('');
+        document.getElementById('criteria-preview').style.display = 'block';
+      });
+
+      fetchCount();
+    }
+
+    // ─── DRIVES ──────────────────────────────────────────────
+    async function loadDrives() {
+      const res = await api.get('/tpo/drives');
+      if (!res?.ok) return;
+      allDrives = res.data.data;
+      // Populate drive filter for applications tab
+      const sel = document.getElementById('app-drive-filter');
+      allDrives.forEach(d => { const o = document.createElement('option'); o.value = d.id; o.textContent = d.title; sel.appendChild(o); });
+      renderDrives();
+    }
+
+    function renderDrives() {
+      const tbody = document.getElementById('drives-tbody');
+      tbody.innerHTML = allDrives.length === 0
+        ? '<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--clr-text-muted)">No drives found. Create one!</td></tr>'
+        : allDrives.map(d => `<tr>
+          <td><div style="display:flex;align-items:center;gap:8px"><div class="company-logo">${d.company_name?.charAt(0)}</div><strong>${d.company_name}</strong></div></td>
+          <td>${d.title}</td>
+          <td style="color:var(--clr-emerald);font-weight:600">${fmt.currency(d.salary_package)}</td>
+          <td>${d.min_cgpa}</td>
+          <td>${fmt.date(d.application_deadline)}</td>
+          <td>${fmt.statusBadge(d.status)}</td>
+          <td><div style="display:flex;gap:6px">
+            <button class="btn btn-ghost btn-sm" onclick="notifyDrive(${d.id})">🔔</button>
+            <button class="btn btn-secondary btn-sm" onclick="viewDriveApps(${d.id})">Apps (${d.application_count})</button>
+          </div></td>
+        </tr>`).join('');
+    }
+
+    async function notifyDrive(id) {
+      Loader.show('Sending notifications...');
+      const res = await api.post(`/tpo/drives/${id}/notify`, {});
+      Loader.hide();
+      if (res?.ok) Toast.success(`Notified ${res.data.notified} students!`);
+      else Toast.error('Notification failed');
+    }
+
+    function viewDriveApps(driveId) {
+      document.getElementById('app-drive-filter').value = driveId;
+      loadApplications(driveId);
+      switchTab('applications');
+    }
+
+    // ─── STUDENTS ────────────────────────────────────────────
+    async function loadStudents() {
+      const res = await api.get('/tpo/students');
+      if (!res?.ok) return;
+      allStudents = res.data.data;
+      renderStudents(allStudents);
+    }
+
+    function renderStudents(students) {
+      const tbody = document.getElementById('students-tbody');
+      tbody.innerHTML = students.length === 0
+        ? '<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--clr-text-muted)">No students found</td></tr>'
+        : students.map(s => `<tr>
+          <td><strong>${s.name}</strong></td>
+          <td><span class="badge badge-blue">${s.branch||'N/A'}</span></td>
+          <td><span class="badge ${parseFloat(s.cgpa)>=7.5?'badge-green':'badge-yellow'}">${s.cgpa}</span></td>
+          <td>${s.backlogs}</td>
+          <td class="text-muted text-sm">${s.email}</td>
+          <td>${s.profile_verified ? '<span class="badge badge-green">✅ Yes</span>' : '<span class="badge badge-yellow">⏳ No</span>'}</td>
+          <td>${!s.profile_verified ? `<button class="btn btn-ghost btn-sm" onclick="verifyStudent(${s.user_id})">Verify</button>` : ''}</td>
+        </tr>`).join('');
+    }
+
+    document.getElementById('student-search')?.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase();
+      renderStudents(allStudents.filter(s => s.name?.toLowerCase().includes(q) || s.branch?.toLowerCase().includes(q)));
+    });
+
+    async function verifyStudent(id) {
+      const res = await api.put(`/tpo/students/${id}/verify`, {});
+      if (res?.ok) { Toast.success('Student verified!'); allStudents = []; loadStudents(); }
+      else Toast.error('Verification failed');
+    }
+
+    // ─── INTERVIEWS ──────────────────────────────────────────
+    async function loadInterviews() {
+      const res = await api.get('/tpo/interviews');
+      if (!res?.ok) return;
+      allInterviews = res.data.data;
+      const tbody = document.getElementById('interviews-tbody');
+      tbody.innerHTML = allInterviews.length === 0
+        ? '<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--clr-text-muted)">No interviews scheduled yet.</td></tr>'
+        : allInterviews.map(i => `<tr>
+          <td><strong>${i.student_name}</strong><br/><span class="text-xs text-muted">${i.student_email}</span></td>
+          <td>${i.company_name}</td>
+          <td><span class="badge badge-purple">${i.interview_type}</span></td>
+          <td>${fmt.datetime(i.scheduled_time)}</td>
+          <td>${i.venue||'TBD'}</td>
+          <td>${fmt.statusBadge(i.mode)}</td>
+          <td>${fmt.statusBadge(i.status)}</td>
+          <td>
+            <select class="form-select" style="font-size:0.75rem;padding:4px 8px" onchange="updateInterview(${i.id}, this.value)">
+              <option value="scheduled" ${i.status==='scheduled'?'selected':''}>Scheduled</option>
+              <option value="completed" ${i.status==='completed'?'selected':''}>Completed</option>
+              <option value="cancelled" ${i.status==='cancelled'?'selected':''}>Cancelled</option>
+              <option value="rescheduled" ${i.status==='rescheduled'?'selected':''}>Rescheduled</option>
+            </select>
+          </td>
+        </tr>`).join('');
+    }
+
+    async function updateInterview(id, status) {
+      const res = await api.put(`/tpo/interviews/${id}`, { status });
+      if (res?.ok) Toast.success('Interview updated');
+      else Toast.error('Update failed');
+    }
+
+    // ─── APPLICATIONS ────────────────────────────────────────
+    async function loadApplications(driveId = '') {
+      const ep = driveId ? `/tpo/applications?drive_id=${driveId}` : '/tpo/applications';
+      const res = await api.get(ep);
+      if (!res?.ok) return;
+      allApplications = res.data.data;
+      const tbody = document.getElementById('applications-tbody');
+      tbody.innerHTML = allApplications.length === 0
+        ? '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--clr-text-muted)">No applications found</td></tr>'
+        : allApplications.map(a => `<tr>
+          <td><strong>${a.student_name}</strong><br/><span class="text-xs text-muted">${a.branch} | ${a.cgpa} CGPA</span></td>
+          <td class="text-sm">${a.drive_title}</td>
+          <td>${a.company_name}</td>
+          <td class="text-sm text-muted">${fmt.date(a.applied_at)}</td>
+          <td>${fmt.statusBadge(a.status)}</td>
+          <td>
+            <select class="form-select" style="font-size:0.75rem;padding:4px 8px" onchange="updateAppStatus(${a.id}, this.value)">
+              ${['applied','aptitude','technical','hr','selected','rejected'].map(s => `<option value="${s}" ${a.status===s?'selected':''}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>`).join('')}
+            </select>
+          </td>
+        </tr>`).join('');
+    }
+
+    document.getElementById('app-drive-filter')?.addEventListener('change', e => loadApplications(e.target.value));
+
+    async function updateAppStatus(id, status) {
+      const res = await api.put(`/tpo/applications/${id}/status`, { status });
+      if (res?.ok) Toast.success('Status updated → ' + status);
+      else Toast.error('Update failed');
+    }
+
+    // ─── COMPANIES ───────────────────────────────────────────
+    async function loadCompanies() {
+      const res = await api.get('/tpo/companies');
+      if (!res?.ok) return;
+      const companies = res.data.data;
+      // Also populate drive form company dropdown
+      const sel = document.getElementById('d-company');
+      sel.innerHTML = '<option value="">Select Company</option>';
+      companies.forEach(c => { const o = document.createElement('option'); o.value = c.id; o.textContent = c.name; sel.appendChild(o); });
+
+      const tbody = document.getElementById('companies-tbody');
+      tbody.innerHTML = companies.map(c => `<tr>
+        <td><div style="display:flex;align-items:center;gap:8px"><div class="company-logo">${c.name.charAt(0)}</div><div><strong>${c.name}</strong>${c.website?`<br/><a href="https://${c.website}" target="_blank" class="text-xs" style="color:var(--clr-purple-light)">${c.website}</a>`:''}</div></div></td>
+        <td><span class="badge badge-blue">${c.industry||'General'}</span></td>
+        <td style="color:var(--clr-emerald);font-weight:600">${fmt.currency(c.salary_package)}</td>
+        <td class="text-sm text-muted">${c.requirements||'—'}</td>
+      </tr>`).join('');
+    }
+
+    // ─── TPO PROFILE ─────────────────────────────────────────
+    async function loadTPOProfile() {
+      const res = await api.get('/tpo/profile');
+      if (!res?.ok) return;
+      const p = res.data.data;
+      document.getElementById('ap-name').value = p.name || '';
+      document.getElementById('ap-phone').value = p.phone || '';
+      document.getElementById('ap-designation').value = p.designation || '';
+      document.getElementById('ap-dept').value = p.department || '';
+      document.getElementById('ap-email').value = p.email || '';
+      
+      if (p.name) {
+        document.querySelector('.user-avatar').textContent = fmt.initials(p.name);
+        document.querySelector('.user-name').textContent = p.name;
+        document.querySelector('.user-role').textContent = p.designation || 'ADMINISTRATOR';
+      }
+    }
+
+    async function saveTPOProfile() {
+      const data = {
+        name: document.getElementById('ap-name').value || null,
+        phone: document.getElementById('ap-phone').value || null,
+        designation: document.getElementById('ap-designation').value || null,
+        department: document.getElementById('ap-dept').value || null
+      };
+      const res = await api.put('/tpo/profile', data);
+      if (res?.ok) {
+        Toast.success('Profile updated!');
+        loadTPOProfile();
+      } else Toast.error('Update failed');
+    }
+
+    // ─── FORM SUBMISSIONS ────────────────────────────────────
+    document.getElementById('drive-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const branches = [...document.querySelectorAll('#d-branch-btns .branch-btn.selected')].map(b => b.dataset.branch);
+      const body = {
+        company_id:          parseInt(document.getElementById('d-company').value),
+        title:               document.getElementById('d-title').value,
+        description:         document.getElementById('d-desc').value,
+        min_cgpa:            parseFloat(document.getElementById('d-cgpa').value),
+        max_backlogs:        parseInt(document.getElementById('d-backlogs').value)||0,
+        eligible_branches:   branches,
+        salary_package:      parseFloat(document.getElementById('d-package').value)||null,
+        application_deadline:document.getElementById('d-deadline').value||null,
+        drive_date:          document.getElementById('d-date').value||null,
+        venue:               document.getElementById('d-venue').value,
+        job_type:            document.getElementById('d-type').value
+      };
+      Loader.show('Creating drive...');
+      const res = await api.post('/tpo/drives', body);
+      Loader.hide();
+      if (res?.ok && res.data.success) { Modal.closeAll(); Toast.success('Drive created!'); allDrives=[]; loadDrives(); }
+      else Toast.error(res?.data?.message || 'Failed to create drive');
+    });
+
+    document.querySelectorAll('#d-branch-btns .branch-btn, #drive-form .branch-btn').forEach(btn => {
+      btn.addEventListener('click', () => btn.classList.toggle('selected'));
+    });
+
+    document.getElementById('company-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await api.post('/tpo/companies', {
+        name: document.getElementById('c-name').value,
+        industry: document.getElementById('c-industry').value,
+        salary_package: parseFloat(document.getElementById('c-package').value)||null,
+        website: document.getElementById('c-website').value,
+        description: document.getElementById('c-desc').value,
+        requirements: document.getElementById('c-req').value
+      });
+      if (res?.ok) { Modal.closeAll(); Toast.success('Company added!'); loadCompanies(); }
+      else Toast.error('Failed to add company');
+    });
+
+    document.getElementById('interview-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await api.post('/tpo/interviews', {
+        application_id: parseInt(document.getElementById('i-app-id').value),
+        interview_type: document.getElementById('i-type').value,
+        scheduled_time: document.getElementById('i-time').value,
+        duration_mins:  parseInt(document.getElementById('i-duration').value)||60,
+        venue:          document.getElementById('i-venue').value,
+        mode:           document.getElementById('i-mode').value,
+        interviewer:    document.getElementById('i-interviewer').value
+      });
+      if (res?.ok && res.data.success) { Modal.closeAll(); Toast.success('Interview scheduled!'); allInterviews=[]; loadInterviews(); }
+      else Toast.error(res?.data?.message || 'Conflict detected or invalid data');
+    });
+
+    // ─── BOOT ────────────────────────────────────────────────
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAnalytics();
+      loadCompanies();
+      initCriteriaEngine();
+    });
+  </script>
+</body>
+</html>

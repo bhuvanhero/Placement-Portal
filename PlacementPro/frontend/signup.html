@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up — PlacementPro</title>
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <link rel="stylesheet" href="assets/css/animations.css" />
+  <link rel="stylesheet" href="assets/css/responsive.css" />
+  <style>
+    body { min-height: 100vh; padding: 80px 24px 40px; display: flex; align-items: flex-start; justify-content: center; }
+    .signup-wrapper { width: 100%; max-width: 520px; position: relative; z-index: 1; }
+    .signup-card { padding: 40px 36px; border-radius: 28px; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(40px); border: 1px solid var(--clr-border); box-shadow: var(--shadow-lg); }
+    .signup-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+    .signup-logo-icon { width: 40px; height: 40px; background: var(--grad-primary); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+    .signup-logo-text { font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; background: var(--grad-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .step-progress { display: flex; gap: 6px; margin-bottom: 28px; }
+    .step-dot { flex: 1; height: 3px; border-radius: 2px; background: var(--clr-border); transition: background 0.4s ease; }
+    .step-dot.active, .step-dot.done { background: var(--clr-purple); }
+    .form-step { display: none; }
+    .form-step.active { display: block; animation: fadeSlide 0.3s ease; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+    .role-selector { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+    .role-btn { padding: 14px 8px; border-radius: 12px; border: 1px solid var(--clr-border); background: #fff; color: var(--clr-text-muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s; text-align: center; }
+    .role-btn:hover, .role-btn.selected { background: rgba(139, 92, 246, 0.08); border-color: var(--clr-purple); color: var(--clr-purple-dark); box-shadow: var(--shadow-sm); }
+    .role-btn .role-em { display: block; font-size: 1.5rem; margin-bottom: 4px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .step-nav { display: flex; gap: 10px; margin-top: 24px; }
+    .pass-wrapper { position: relative; }
+    .pass-toggle { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--clr-text-muted); cursor: pointer; font-size: 0.9rem; }
+  </style>
+</head>
+<body class="bg-grid">
+  <canvas id="particle-canvas"></canvas>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="signup-wrapper scale-in">
+    <a href="login.html" style="display:inline-flex;align-items:center;gap:6px;color:var(--clr-text-muted);font-size:0.875rem;margin-bottom:16px;transition:color 0.2s" 
+       onmouseover="this.style.color='#c084fc'" onmouseout="this.style.color='#6b7280'">← Back to Login</a>
+
+    <div class="signup-card">
+      <div class="signup-logo">
+        <div class="signup-logo-icon">🎯</div>
+        <span class="signup-logo-text">PlacementPro</span>
+      </div>
+
+      <h1 style="font-family:var(--font-display);font-size:1.6rem;font-weight:800;margin-bottom:4px">Create Account</h1>
+      <p style="color:var(--clr-text-muted);font-size:0.875rem;margin-bottom:24px">Join thousands of students and professionals</p>
+
+      <!-- Step Progress -->
+      <div class="step-progress">
+        <div class="step-dot active" id="dot-1"></div>
+        <div class="step-dot" id="dot-2"></div>
+        <div class="step-dot" id="dot-3"></div>
+      </div>
+
+      <form id="signup-form" novalidate>
+        <!-- Step 1: Role & Account -->
+        <div class="form-step active" id="step-1">
+          <p style="font-size:0.8rem;color:var(--clr-text-muted);margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em">Step 1 — Choose Your Role</p>
+          <div class="role-selector">
+            <button type="button" class="role-btn selected" data-role="student" onclick="selectRole(this)">
+              <span class="role-em">🎓</span>Student
+            </button>
+            <button type="button" class="role-btn" data-role="tpo" onclick="selectRole(this)">
+              <span class="role-em">🏛️</span>TPO
+            </button>
+            <button type="button" class="role-btn" data-role="alumni" onclick="selectRole(this)">
+              <span class="role-em">🌟</span>Alumni
+            </button>
+          </div>
+          <input type="hidden" id="selected_role" value="student" />
+
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input type="text" id="name" class="form-input" placeholder="Arjun Sharma" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address *</label>
+            <input type="email" id="email" class="form-input" placeholder="you@college.edu" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password *</label>
+            <div class="pass-wrapper">
+              <input type="password" id="password" class="form-input" placeholder="Min 6 characters" required />
+              <button type="button" class="pass-toggle" onclick="togglePass()">👁️</button>
+            </div>
+          </div>
+          <div class="step-nav">
+            <button type="button" class="btn btn-primary w-full" style="justify-content:center" onclick="nextStep(1)">Continue →</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Role-Specific Details -->
+        <div class="form-step" id="step-2">
+          <p style="font-size:0.8rem;color:var(--clr-text-muted);margin-bottom:16px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em">Step 2 — Profile Details</p>
+
+          <!-- Student fields -->
+          <div id="student-fields">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">CGPA</label>
+                <input type="number" id="cgpa" class="form-input" placeholder="8.5" min="0" max="10" step="0.01" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Backlogs</label>
+                <input type="number" id="backlogs" class="form-input" placeholder="0" min="0" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Branch</label>
+              <select id="branch" class="form-select">
+                <option value="">Select Branch</option>
+                <option>Computer Science</option>
+                <option>Information Technology</option>
+                <option>Electronics</option>
+                <option>Mechanical Engineering</option>
+                <option>Civil Engineering</option>
+                <option>Electrical Engineering</option>
+                <option>Chemical Engineering</option>
+                <option>Mathematics</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Batch Year</label>
+                <input type="number" id="batch_year" class="form-input" placeholder="2025" min="2020" max="2030" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Roll Number</label>
+                <input type="text" id="roll_number" class="form-input" placeholder="CS2021001" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Alumni fields -->
+          <div id="alumni-fields" style="display:none">
+            <div class="form-group">
+              <label class="form-label">Current Company</label>
+              <input type="text" id="al_company" class="form-input" placeholder="Google, Microsoft..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Designation</label>
+              <input type="text" id="designation" class="form-input" placeholder="Senior Software Engineer" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Graduation Year</label>
+                <input type="number" id="graduation_year" class="form-input" placeholder="2022" min="2000" max="2025" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Branch</label>
+                <select id="al_branch" class="form-select">
+                  <option value="">Select...</option>
+                  <option>Computer Science</option>
+                  <option>Electronics</option>
+                  <option>Mechanical Engineering</option>
+                  <option>Civil Engineering</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- TPO fields -->
+          <div id="tpo-fields" style="display:none">
+            <div style="padding:16px;background:rgba(245, 158, 11, 0.05);border:1px solid rgba(245, 158, 11, 0.2);border-radius:10px;color:#d97706;font-size:0.875rem">
+              ⚠️ TPO accounts require admin approval after registration.
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:14px">
+            <label class="form-label">Phone Number</label>
+            <input type="tel" id="phone" class="form-input" placeholder="9876543210" />
+          </div>
+
+          <div class="step-nav">
+            <button type="button" class="btn btn-secondary" onclick="prevStep(2)">← Back</button>
+            <button type="button" class="btn btn-primary" style="flex:1;justify-content:center" onclick="nextStep(2)">Continue →</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Confirm -->
+        <div class="form-step" id="step-3">
+          <p style="font-size:0.8rem;color:var(--clr-text-muted);margin-bottom:16px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em">Step 3 — Confirm & Launch</p>
+          <div id="summary-card" style="background:rgba(139, 92, 246, 0.03);border:1px solid rgba(139, 92, 246, 0.1);border-radius:14px;padding:18px;margin-bottom:20px;font-size:0.9rem;color:var(--clr-text-primary)">
+            <!-- filled by JS -->
+          </div>
+          <div id="signup-error" class="form-error" style="display:none;margin-bottom:12px"><span>⚠️</span><span id="signup-error-msg"></span></div>
+          <div class="step-nav">
+            <button type="button" class="btn btn-secondary" onclick="prevStep(3)">← Back</button>
+            <button type="submit" id="signup-btn" class="btn btn-primary btn-shimmer" style="flex:1;justify-content:center">🚀 Create Account</button>
+          </div>
+          <p style="text-align:center;margin-top:16px;color:var(--clr-text-muted);font-size:0.8rem">
+            Already have an account? <a href="login.html" style="color:var(--clr-purple-light)">Sign in</a>
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/api-config.js"></script>
+  <script src="assets/js/animations.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    if (Auth.isLoggedIn()) Auth.redirect();
+    let currentRole = 'student';
+
+    function selectRole(btn) {
+      document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      currentRole = btn.dataset.role;
+      document.getElementById('selected_role').value = currentRole;
+      // Show/hide fields
+      document.getElementById('student-fields').style.display = currentRole === 'student' ? 'block' : 'none';
+      document.getElementById('alumni-fields').style.display  = currentRole === 'alumni'  ? 'block' : 'none';
+      document.getElementById('tpo-fields').style.display     = currentRole === 'tpo'     ? 'block' : 'none';
+    }
+
+    function togglePass() {
+      const p = document.getElementById('password');
+      p.type = p.type === 'password' ? 'text' : 'password';
+    }
+
+    function setStep(step) {
+      document.querySelectorAll('.form-step').forEach((el, i) => el.classList.toggle('active', i + 1 === step));
+      for (let i = 1; i <= 3; i++) {
+        const dot = document.getElementById(`dot-${i}`);
+        dot.classList.toggle('active', i === step);
+        dot.classList.toggle('done', i < step);
+      }
+    }
+
+    function nextStep(from) {
+      if (from === 1) {
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const pass  = document.getElementById('password').value;
+        if (!name || !email || !pass) return Toast.warning('Please fill all required fields.');
+        if (pass.length < 6) return Toast.warning('Password must be at least 6 characters.');
+        setStep(2);
+      } else if (from === 2) {
+        // Build summary
+        const summaryEl = document.getElementById('summary-card');
+        const role = currentRole;
+        let details = '';
+        if (role === 'student') {
+          details = `<div class="text-sm text-muted">🎓 Branch: ${document.getElementById('branch').value || 'N/A'} | CGPA: ${document.getElementById('cgpa').value || 'N/A'}</div>`;
+        } else if (role === 'alumni') {
+          details = `<div class="text-sm text-muted">🏢 ${document.getElementById('al_company').value || 'N/A'} — ${document.getElementById('designation').value || 'N/A'}</div>`;
+        } else {
+          details = `<div class="text-sm text-muted">🏛️ TPO Admin Account (requires approval)</div>`;
+        }
+        summaryEl.innerHTML = `
+          <div style="font-weight:700;margin-bottom:10px">Registration Summary</div>
+          <div class="text-sm" style="margin-bottom:4px">👤 ${document.getElementById('name').value}</div>
+          <div class="text-sm text-muted" style="margin-bottom:4px">📧 ${document.getElementById('email').value}</div>
+          <div class="text-sm" style="margin-bottom:8px"><span class="badge badge-purple">${role.toUpperCase()}</span></div>
+          ${details}`;
+        setStep(3);
+      }
+    }
+
+    function prevStep(from) { setStep(from - 1); }
+
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('signup-btn');
+      const errEl = document.getElementById('signup-error');
+      const errMsg = document.getElementById('signup-error-msg');
+      errEl.style.display = 'none';
+      btn.textContent = '⏳ Creating...';
+      btn.disabled = true;
+
+      const role = currentRole;
+      const body = {
+        email: document.getElementById('email').value.trim(),
+        password: document.getElementById('password').value,
+        name: document.getElementById('name').value.trim(),
+        role,
+        phone: document.getElementById('phone').value.trim(),
+        roll_number: document.getElementById('roll_number') ? document.getElementById('roll_number').value.trim() : null
+      };
+      if (role === 'student') {
+        body.cgpa = parseFloat(document.getElementById('cgpa').value) || 0;
+        body.backlogs = parseInt(document.getElementById('backlogs').value) || 0;
+        body.branch = document.getElementById('branch').value;
+        body.batch_year = parseInt(document.getElementById('batch_year').value) || null;
+      } else if (role === 'alumni') {
+        body.company = document.getElementById('al_company').value;
+        body.designation = document.getElementById('designation').value;
+        body.graduation_year = parseInt(document.getElementById('graduation_year').value) || null;
+      }
+
+      const res = await api.post('/auth/signup', body);
+      if (res?.ok && res.data.success) {
+        Auth.set(res.data.token, res.data.role, null);
+        Toast.success('Account created! Redirecting...');
+        setTimeout(() => { window.location.href = `/dashboard/${res.data.role}.html`; }, 1000);
+      } else {
+        errMsg.textContent = res?.data?.message || res?.data?.errors?.[0]?.msg || 'Signup failed.';
+        errEl.style.display = 'flex';
+        btn.textContent = '🚀 Create Account';
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

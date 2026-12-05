@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlacementPro — Premium Placement Management System</title>
+  <meta name="description" content="India's most powerful college placement management platform. Real-time drives, AI-powered matching, and luxury career tools." />
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <link rel="stylesheet" href="assets/css/animations.css" />
+  <link rel="stylesheet" href="assets/css/responsive.css" />
+  <style>
+    .hero-section { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 120px 24px 80px; position: relative; z-index: 10; overflow: hidden; }
+    .hero-container { position: relative; z-index: 20; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.25; z-index: 1; animation: float 20s infinite alternate; }
+    .orb-1 { width: 400px; height: 400px; background: var(--clr-purple); top: -100px; left: -100px; }
+    .orb-2 { width: 300px; height: 300px; background: var(--clr-blue); bottom: -50px; right: -50px; animation-duration: 25s; }
+    @keyframes float { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(50px,50px) scale(1.1); } }
+
+    .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 8px 24px; border-radius: 100px; background: rgba(139, 92, 246, 0.05); border: 1px solid rgba(139, 92, 246, 0.2); color: var(--clr-purple-dark); font-size: 0.9rem; font-weight: 600; margin-bottom: 32px; letter-spacing: 0.02em; }
+    .hero-title { font-family: var(--font-display); font-size: 5rem; font-weight: 900; line-height: 1.05; margin-bottom: 32px; letter-spacing: -0.03em; color: var(--clr-text-primary); }
+    .hero-title span { display: inline-block; opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .hero-title span.visible { opacity: 1; transform: translateY(0); }
+    .hero-subtitle { font-size: 1.15rem; color: var(--clr-text-secondary); max-width: 600px; margin: 0 auto 40px; line-height: 1.7; }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+    .hero-stats { display: flex; gap: 48px; justify-content: center; margin-top: 72px; padding-top: 48px; border-top: 1px solid var(--clr-border); flex-wrap: wrap; }
+    .hero-stat-num { font-family: var(--font-display); font-size: 2.5rem; font-weight: 800; background: var(--grad-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero-stat-label { color: var(--clr-text-muted); font-size: 0.875rem; margin-top: 2px; }
+
+    .features-section { padding: 96px 24px; position: relative; z-index: 1; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; max-width: 1100px; margin: 0 auto; }
+    .feature-card { padding: 28px; border-radius: 20px; background: #fff; border: 1px solid var(--clr-border); transition: all 0.35s ease; box-shadow: var(--shadow-sm); }
+    .feature-card:hover { border-color: rgba(139, 92, 246, 0.2); transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .feature-title { font-size: 1.1rem; font-weight: 700; margin: 16px 0 8px; color: var(--clr-text-primary); }
+    .feature-desc { color: var(--clr-text-secondary); font-size: 0.9rem; line-height: 1.6; }
+
+    .roles-section { padding: 96px 24px; background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.03) 0%, transparent 70%); position: relative; z-index: 1; }
+    .roles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 1000px; margin: 0 auto; }
+    .role-card { padding: 32px; border-radius: 24px; position: relative; overflow: hidden; border: 1px solid var(--clr-border); background: #fff; transition: all 0.35s ease; cursor: pointer; box-shadow: var(--shadow-sm); }
+    .role-card::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s ease; }
+    .role-card.tpo::before      { background: radial-gradient(ellipse at top left, rgba(139, 92, 246, 0.08), transparent); }
+    .role-card.student::before  { background: radial-gradient(ellipse at top left, rgba(37, 99, 235, 0.08), transparent); }
+    .role-card.alumni::before   { background: radial-gradient(ellipse at top left, rgba(5, 150, 105, 0.08), transparent); }
+    .role-card:hover::before { opacity: 1; }
+    .role-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-md); }
+    .role-card.tpo:hover    { border-color: rgba(139, 92, 246, 0.2); }
+    .role-card.student:hover{ border-color: rgba(37, 99, 235, 0.2); }
+    .role-card.alumni:hover { border-color: rgba(5, 150, 105, 0.2); }
+    .role-em { font-size: 2.5rem; margin-bottom: 16px; }
+    .role-title { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; margin-bottom: 8px; color: var(--clr-text-primary); }
+    .role-desc { color: var(--clr-text-secondary); font-size: 0.9rem; line-height: 1.6; margin-bottom: 20px; }
+    .role-features { display: flex; flex-direction: column; gap: 6px; }
+    .role-feature { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--clr-text-secondary); }
+    .role-feature::before { content: '✓'; color: var(--clr-emerald); font-weight: 700; }
+
+    .cta-section { padding: 96px 24px; text-align: center; position: relative; z-index: 1; }
+    .cta-card { max-width: 700px; margin: 0 auto; padding: 60px 40px; border-radius: 32px; background: radial-gradient(ellipse at top, rgba(139, 92, 246, 0.05) 0%, transparent 70%), #fff; border: 1px solid var(--clr-border); box-shadow: var(--shadow-lg); }
+    .cta-title { font-family: var(--font-display); font-size: 2.5rem; font-weight: 800; margin-bottom: 16px; color: var(--clr-text-primary); }
+    .cta-sub { color: var(--clr-text-secondary); margin-bottom: 36px; }
+
+    footer { padding: 40px 24px; border-top: 1px solid var(--clr-border); text-align: center; color: var(--clr-text-muted); font-size: 0.875rem; position: relative; z-index: 1; }
+
+    .section-heading { text-align: center; margin-bottom: 56px; }
+    .section-eyebrow { display: inline-block; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--clr-purple-dark); background: rgba(139, 92, 246, 0.05); border: 1px solid rgba(139, 92, 246, 0.1); padding: 6px 16px; border-radius: 100px; margin-bottom: 16px; }
+    .section-title { font-family: var(--font-display); font-size: 2.5rem; font-weight: 800; margin-bottom: 12px; color: var(--clr-text-primary); }
+    .section-sub { color: var(--clr-text-secondary); max-width: 520px; margin: 0 auto; }
+  </style>
+</head>
+<body class="bg-grid">
+  <canvas id="bg-breathing-canvas"></canvas>
+  <canvas id="particle-canvas"></canvas>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3" style="width:500px; height:500px; background:var(--clr-purple-light); top:40%; left:60%; animation-delay:-5s;"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar glass-premium" style="backdrop-filter: blur(15px) saturate(150%);">
+    <a href="/" class="navbar-brand">
+      <div class="logo-icon">🎯</div>
+      <span>PlacementPro</span>
+    </a>
+    <div class="navbar-links">
+      <a href="#features" class="nav-link">Features</a>
+      <a href="#roles" class="nav-link">Portals</a>
+      <a href="#about" class="nav-link">About</a>
+    </div>
+    <div class="navbar-actions">
+      <a href="login.html" class="btn btn-secondary btn-sm">Login</a>
+      <a href="signup.html" class="btn btn-primary btn-sm btn-shimmer">Get Started →</a>
+    </div>
+    <div class="navbar-toggle" id="nav-mobile-toggle">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero-section">
+    <div class="hero-container">
+      <div class="hero-eyebrow fade-in glass-premium" style="padding: 10px 28px; backdrop-filter:blur(10px);">✨ Next-Gen Placement Management</div>
+      <h1 class="hero-title">
+        <span class="hero-title-word">Empowering</span> 
+        <span class="hero-title-word">Future</span><br/>
+        <span class="hero-title-word text-gradient">Talent</span> 
+        <span class="hero-title-word">at</span> 
+        <span class="hero-title-word">Scale.</span>
+      </h1>
+      <p class="hero-subtitle fade-in" style="transition-delay:0.5s;">PlacementPro transforms campus recruitment into a seamless, data-driven experience. Real-time drives, AI-powered matching, and luxury-grade tools for every stakeholder.</p>
+      <div class="hero-actions">
+        <a href="signup.html" class="btn btn-primary btn-lg btn-shimmer ripple">🚀 Start for Free</a>
+        <a href="login.html" class="btn btn-secondary btn-lg ripple glass-premium">Sign In →</a>
+      </div>
+
+      <!-- PROMO TICKER -->
+      <div class="promo-ticker-wrapper glass-premium fade-in" style="margin-top: 60px; transition-delay: 0.8s;">
+        <div class="promo-ticker">
+          <div class="ticker-content">
+            <span>🔥 50+ Top Tech Companies Hiring Now</span>
+            <span>💎 Average Package: 18.5 LPA</span>
+            <span>⚡ 1-Click Application Workflow</span>
+            <span>📈 98% Selection Rate for Verified Students</span>
+            <span>🔥 50+ Top Tech Companies Hiring Now</span>
+            <span>💎 Average Package: 18.5 LPA</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-stats stagger-children" style="margin-top: 60px;">
+        <div class="glass-premium" style="padding:20px; border-radius:20px;">
+          <div class="hero-stat-num" data-count="5000" data-suffix="+">0</div>
+          <div class="hero-stat-label">Students Placed</div>
+        </div>
+        <div class="glass-premium" style="padding:20px; border-radius:20px;">
+          <div class="hero-stat-num" data-count="250" data-suffix="+">0</div>
+          <div class="hero-stat-label">Partner Companies</div>
+        </div>
+        <div class="glass-premium" style="padding:20px; border-radius:20px;">
+          <div class="hero-stat-num" data-count="98" data-suffix="%">0</div>
+          <div class="hero-stat-label">Satisfaction Rate</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features-section" id="features">
+    <div class="section-heading fade-in-up">
+      <div class="section-eyebrow">Powerful Features</div>
+      <h2 class="section-title text-display">Everything You Need</h2>
+      <p class="section-sub">From intelligent filtering to real-time analytics — we've built it all.</p>
+    </div>
+    <div class="features-grid stagger-children">
+      <div class="feature-card tilt-card glass-premium glass-reflection">
+        <div class="feature-icon purple">🎯</div>
+        <h3 class="feature-title">Smart Criteria Engine</h3>
+        <p class="feature-desc">Configure CGPA, backlogs, and branch filters. See eligible student counts update in real-time as you adjust parameters.</p>
+      </div>
+      <div class="feature-card tilt-card glass-premium glass-reflection">
+        <div class="feature-icon blue">📅</div>
+        <h3 class="feature-title">Drag-Drop Scheduler</h3>
+        <p class="feature-desc">Schedule interviews on a visual calendar with automatic conflict detection. No double bookings, ever.</p>
+      </div>
+      <div class="feature-card tilt-card glass-premium glass-reflection">
+        <div class="feature-icon cyan">📊</div>
+        <h3 class="feature-title">Live Analytics</h3>
+        <p class="feature-desc">Branch distribution, placement trends, company performance — all in beautiful, animated charts with real-time data.</p>
+      </div>
+      <div class="feature-card tilt-card glass-premium glass-reflection">
+        <div class="feature-icon green">📄</div>
+        <h3 class="feature-title">Resume Wizard</h3>
+        <p class="feature-desc">Students fill a guided form and instantly get a professional, college-branded PDF resume ready to submit.</p>
+      </div>
+      <div class="feature-card tilt-card glass-premium glass-reflection">
+        <div class="feature-icon pink">🔗</div>
+        <h3 class="feature-title">Alumni Connect</h3>
+        <p class="feature-desc">Alumni post referrals and mentorship slots. Students book sessions directly — bridging the experience gap.</p>
+      </div>
+      <div class="feature-card tilt-card glass-premium glass-reflection">
+        <div class="feature-icon gold">🔔</div>
+        <h3 class="feature-title">Smart Notifications</h3>
+        <p class="feature-desc">TPO can notify 500+ eligible students with one click. Students never miss an opportunity again.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROLE PORTALS -->
+  <section class="roles-section" id="roles">
+    <div class="section-heading fade-in-up">
+      <div class="section-eyebrow">Three Portals</div>
+      <h2 class="section-title text-display">Designed for Everyone</h2>
+      <p class="section-sub">Each role gets a tailored, purpose-built experience.</p>
+    </div>
+    <div class="roles-grid stagger-children">
+      <div class="role-card tpo" onclick="window.location.href='login.html?role=tpo'">
+        <div class="role-em">🏛️</div>
+        <h3 class="role-title text-gradient">TPO Admin</h3>
+        <p class="role-desc">Full control of every placement activity with powerful analytics and automation tools.</p>
+        <div class="role-features">
+          <div class="role-feature">Real-time Criteria Engine</div>
+          <div class="role-feature">Interview Scheduler with Conflict Detection</div>
+          <div class="role-feature">Branch & Company Analytics</div>
+          <div class="role-feature">One-click Bulk Notifications</div>
+        </div>
+      </div>
+      <div class="role-card student" onclick="window.location.href='login.html?role=student'">
+        <div class="role-em">🎓</div>
+        <h3 class="role-title" style="background:linear-gradient(135deg,#3b82f6,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Student</h3>
+        <p class="role-desc">Your personalized career hub — from drives to resumes to interview prep.</p>
+        <div class="role-features">
+          <div class="role-feature">Eligibility-Filtered Drive Feed</div>
+          <div class="role-feature">Resume Wizard with PDF Download</div>
+          <div class="role-feature">Application Status Tracker</div>
+          <div class="role-feature">Interview Schedule & Notifications</div>
+        </div>
+      </div>
+      <div class="role-card alumni" onclick="window.location.href='login.html?role=alumni'">
+        <div class="role-em">🌟</div>
+        <h3 class="role-title" style="background:linear-gradient(135deg,#10b981,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Alumni</h3>
+        <p class="role-desc">Give back by sharing opportunities and mentoring the next generation.</p>
+        <div class="role-features">
+          <div class="role-feature">Post Job Referrals</div>
+          <div class="role-feature">Offer Mentorship Sessions</div>
+          <div class="role-feature">Track Referral Impact</div>
+          <div class="role-feature">Connect with Current Students</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section" id="about">
+    <div class="cta-card scale-in">
+      <div style="font-size:3rem;margin-bottom:16px">🚀</div>
+      <h2 class="cta-title text-gradient">Ready to Transform Placements?</h2>
+      <p class="cta-sub">Join thousands of students and companies already using PlacementPro. Setup takes less than 2 minutes.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <a href="signup.html" class="btn btn-primary btn-lg btn-shimmer">Create Account →</a>
+        <a href="login.html" class="btn btn-secondary btn-lg">Sign In</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div style="margin-bottom:12px;font-size:1.2rem;font-weight:700;background:var(--grad-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">PlacementPro</div>
+    <p>© 2026 PlacementPro. Built for colleges that dream bigger. &nbsp;|&nbsp; 
+      <a href="mailto:tpo@placementpro.edu" style="color:var(--clr-purple-light)">Contact TPO</a>
+    </p>
+  </footer>
+
+  <script src="assets/js/api-config.js"></script>
+  <script src="assets/js/animations.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    // Redirect if already logged in
+    if (Auth.isLoggedIn()) Auth.redirect();
+  </script>
+</body>
+</html>

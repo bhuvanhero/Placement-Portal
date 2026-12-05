@@ -1,0 +1,7 @@
+{
+  "name": "placementpro-frontend",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/inject-api-config.js"
+  }
+}

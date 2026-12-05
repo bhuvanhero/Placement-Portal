@@ -1,0 +1,38 @@
+{
+  "name": "placementpro",
+  "version": "1.0.0",
+  "description": "PlacementPro - Comprehensive Placement Management System",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon backend/server.js",
+    "setup-db": "node backend/config/setupdb.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.18.3",
+    "express-validator": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1",
+    "mysql2": "^3.9.2",
+    "nodemailer": "^6.9.13",
+    "puppeteer": "^22.4.0",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.7.5",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  },
+  "keywords": [
+    "placement",
+    "management",
+    "college",
+    "tpo",
+    "recruitment"
+  ],
+  "author": "PlacementPro Team",
+  "license": "MIT"
+}

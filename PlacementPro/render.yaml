@@ -1,0 +1,33 @@
+# Render Blueprint — deploy backend at https://dashboard.render.com
+# Use this with "New > Blueprint" and connect your repo, or create a Web Service manually.
+
+services:
+  - type: web
+    name: placementpro-api
+    runtime: node
+    region: oregon
+    plan: free
+
+    buildCommand: npm install
+    startCommand: npm start
+
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        generateValue: true
+      - key: BACKEND_URL
+        sync: false
+        # Set in Render dashboard to your service URL, e.g. https://placementpro-api.onrender.com
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_HOST
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_PORT
+        value: "3306"

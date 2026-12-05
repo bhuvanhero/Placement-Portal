@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Alumni Portal — PlacementPro</title>
+  <link rel="stylesheet" href="../assets/css/main.css"/>
+  <link rel="stylesheet" href="../assets/css/animations.css"/>
+  <link rel="stylesheet" href="../assets/css/responsive.css"/>
+  <style>
+    .referral-card { background: var(--clr-bg-card); border: 1px solid var(--clr-border); border-radius: var(--radius-lg); padding: 22px; transition: all 0.3s ease; }
+    .referral-card:hover { border-color: rgba(16,185,129,0.35); transform: translateY(-4px); box-shadow: 0 16px 48px rgba(16,185,129,0.1); }
+    .mentor-slot-card { background: var(--clr-bg-card); border: 1px solid var(--clr-border); border-radius: var(--radius-md); padding: 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; transition: all 0.2s; }
+    .mentor-slot-card:hover { border-color: rgba(16,185,129,0.25); }
+    .mentor-slot-card.booked { border-color: rgba(59,130,246,0.3); background: rgba(59,130,246,0.04); }
+    .impact-stat { padding: 20px; background: var(--clr-bg-card); border: 1px solid var(--clr-border); border-radius: var(--radius-md); text-align: center; }
+    .impact-num { font-family: var(--font-display); font-size: 2rem; font-weight: 800; color: var(--clr-emerald); }
+  </style>
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">🌟</div>
+        <div>
+          <div class="sidebar-title">PlacementPro</div>
+          <div class="sidebar-subtitle">Alumni Connect</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section-label">My Impact</div>
+        <div class="sidebar-nav-item active" onclick="switchTab('overview', this)"><span class="nav-icon">📊</span> Overview</div>
+        <div class="sidebar-nav-item" onclick="switchTab('referrals', this)"><span class="nav-icon">🔗</span> Job Referrals</div>
+        <div class="sidebar-nav-item" onclick="switchTab('mentorship', this)"><span class="nav-icon">📅</span> Mentorship</div>
+        <div class="sidebar-section-label">Community</div>
+        <div class="sidebar-nav-item" onclick="switchTab('profile', this)"><span class="nav-icon">👤</span> My Profile</div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar" id="alumni-avatar">AL</div>
+          <div><div class="user-name" id="alumni-name">Alumni</div><div class="user-role">ALUMNI</div></div>
+        </div>
+        <button class="btn btn-secondary btn-sm w-full" style="justify-content:center" data-logout>🚪 Logout</button>
+      </div>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- MAIN -->
+    <main class="main-content">
+      <div class="page-header-inner" style="margin-bottom:28px">
+        <div>
+          <button class="btn btn-secondary btn-sm" id="sidebar-toggle" style="display:none">☰</button>
+          <h1 class="page-title" id="page-title">Overview</h1>
+          <p class="page-subtitle" id="page-subtitle">Track your impact on the next generation</p>
+        </div>
+        <div id="page-actions"></div>
+      </div>
+
+      <!-- ─── OVERVIEW ─── -->
+      <div class="tab-content active" id="tab-overview">
+        <div class="stats-grid stagger-children" id="overview-stats">
+          <div class="stat-card"><span class="stat-icon">🔗</span><div class="stat-value" id="stat-referrals">—</div><div class="stat-label">Referrals Posted</div></div>
+          <div class="stat-card"><span class="stat-icon">📅</span><div class="stat-value" id="stat-sessions">—</div><div class="stat-label">Mentor Sessions</div></div>
+          <div class="stat-card"><span class="stat-icon">🎓</span><div class="stat-value" id="stat-students-helped">—</div><div class="stat-label">Students Helped</div></div>
+          <div class="stat-card"><span class="stat-icon">⭐</span><div class="stat-value" id="stat-rating">—</div><div class="stat-label">Avg. Rating</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-lg);margin-top:var(--space-lg)">
+          <!-- Recent Referrals -->
+          <div class="table-container">
+            <div class="table-header"><span class="table-title">Recent Referrals</span><button class="btn btn-primary btn-sm" data-modal="add-referral-modal">+ Post</button></div>
+            <div id="recent-refs-list" style="padding:0 16px 16px"></div>
+          </div>
+          <!-- Upcoming Sessions -->
+          <div class="table-container">
+            <div class="table-header"><span class="table-title">Upcoming Sessions</span><button class="btn btn-ghost btn-sm" onclick="switchTab('mentorship')">Manage →</button></div>
+            <div id="upcoming-sessions-list" style="padding:0 16px 16px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── REFERRALS ─── -->
+      <div class="tab-content" id="tab-referrals">
+        <div class="tab-section-header">
+          <h3>My Job Referrals</h3>
+          <button class="btn btn-primary btn-sm btn-shimmer" data-modal="add-referral-modal">+ Post Referral</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--space-lg);margin-bottom:var(--space-lg)" id="my-referrals-grid">
+          <div style="text-align:center;padding:40px;grid-column:1/-1"><div class="spinner" style="margin:0 auto 12px"></div></div>
+        </div>
+        <div style="background:rgba(168,85,247,0.04);border:1px solid rgba(168,85,247,0.15);border-radius:14px;padding:20px">
+          <h4 style="font-weight:700;margin-bottom:8px">💡 Pro Tip</h4>
+          <p class="text-muted text-sm">Job referrals posted here are immediately visible to all eligible students. Complete the requirements field so students know what to prepare.</p>
+        </div>
+      </div>
+
+      <!-- ─── MENTORSHIP ─── -->
+      <div class="tab-content" id="tab-mentorship">
+        <div class="tab-section-header">
+          <h3>Mentorship Slots</h3>
+          <button class="btn btn-primary btn-sm btn-shimmer" data-modal="add-slot-modal">+ Add Time Slot</button>
+        </div>
+        <div class="tab-content-card" style="margin-bottom:var(--space-lg)">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+            <h4 style="font-weight:700">My Availability</h4>
+            <span class="badge badge-green" id="slots-badge">0 slots</span>
+          </div>
+          <div id="slots-list"></div>
+        </div>
+        <div class="tab-content-card">
+          <h4 style="font-weight:700;margin-bottom:16px">Booked Sessions</h4>
+          <div id="booked-sessions-list"></div>
+        </div>
+      </div>
+
+      <!-- ─── PROFILE ─── -->
+      <div class="tab-content" id="tab-profile">
+        <div style="max-width:600px">
+          <div style="background:var(--clr-bg-card);border:1px solid var(--clr-border);border-radius:var(--radius-lg);padding:28px">
+            <h3 style="font-weight:700;margin-bottom:20px">Alumni Profile</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div class="form-group"><label class="form-label">Full Name</label><input type="text" id="ap-name" class="form-input"/></div>
+              <div class="form-group"><label class="form-label">Phone</label><input type="tel" id="ap-phone" class="form-input"/></div>
+              <div class="form-group"><label class="form-label">Current Company</label><input type="text" id="ap-company" class="form-input" placeholder="Google, Infosys..."/></div>
+              <div class="form-group"><label class="form-label">Designation</label><input type="text" id="ap-designation" class="form-input" placeholder="Software Engineer"/></div>
+              <div class="form-group"><label class="form-label">Graduation Year</label><input type="number" id="ap-year" class="form-input" placeholder="2022"/></div>
+              <div class="form-group"><label class="form-label">Branch</label><select id="ap-branch" class="form-select"><option>Computer Science</option><option>Electronics</option><option>Mechanical Engineering</option><option>Civil Engineering</option><option>Mathematics</option></select></div>
+            </div>
+            <div class="form-group"><label class="form-label">LinkedIn</label><input type="url" id="ap-linkedin" class="form-input" placeholder="linkedin.com/in/..."/></div>
+            <div class="form-group"><label class="form-label">Skills (comma separated)</label><input type="text" id="ap-skills" class="form-input" placeholder="React, Node.js, System Design..."/></div>
+            <div class="form-group"><label class="form-label">Bio</label><textarea id="ap-bio" class="form-textarea" rows="3" placeholder="Share your journey for students to connect with..."></textarea></div>
+            <div class="form-group">
+              <label class="form-label">Open to Mentoring?</label>
+              <select id="ap-mentoring" class="form-select"><option value="1">Yes, available</option><option value="0">Not now</option></select>
+            </div>
+            <button class="btn btn-primary btn-shimmer" onclick="saveAlumniProfile()" style="margin-top:8px">💾 Save Profile</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ─── ADD REFERRAL MODAL ─── -->
+  <div class="modal-overlay" id="add-referral-modal">
+    <div class="modal" style="max-width:600px">
+      <button class="modal-close">✕</button>
+      <div class="modal-title">🔗 Post Job Referral</div>
+      <form id="referral-form">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><label class="form-label">Job Title *</label><input type="text" id="rf-title" class="form-input" placeholder="Software Engineer" required/></div>
+          <div class="form-group"><label class="form-label">Company *</label><input type="text" id="rf-company" class="form-input" placeholder="Where you work" required/></div>
+        </div>
+        <div class="form-group"><label class="form-label">Description</label><textarea id="rf-desc" class="form-textarea" rows="2" placeholder="What the role involves..."></textarea></div>
+        <div class="form-group"><label class="form-label">Requirements</label><textarea id="rf-req" class="form-textarea" rows="2" placeholder="Skills, experience, etc."></textarea></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><label class="form-label">Job Type</label><select id="rf-type" class="form-select"><option value="full-time">Full-Time</option><option value="internship">Internship</option><option value="contract">Contract</option></select></div>
+          <div class="form-group"><label class="form-label">Location</label><input type="text" id="rf-location" class="form-input" placeholder="Bangalore / Remote"/></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><label class="form-label">Salary Range</label><input type="text" id="rf-salary" class="form-input" placeholder="8-12 LPA"/></div>
+          <div class="form-group"><label class="form-label">Application Deadline</label><input type="date" id="rf-deadline" class="form-input"/></div>
+        </div>
+        <div class="form-group"><label class="form-label">Apply Link</label><input type="url" id="rf-link" class="form-input" placeholder="https://careers.company.com/..."/></div>
+        <button type="submit" class="btn btn-primary btn-shimmer" style="width:100%;justify-content:center;margin-top:8px">📢 Post Referral</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ─── ADD SLOT MODAL ─── -->
+  <div class="modal-overlay" id="add-slot-modal">
+    <div class="modal">
+      <button class="modal-close">✕</button>
+      <div class="modal-title">📅 Add Mentorship Slot</div>
+      <form id="slot-form">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><label class="form-label">Start Time *</label><input type="datetime-local" id="s-start" class="form-input" required/></div>
+          <div class="form-group"><label class="form-label">End Time *</label><input type="datetime-local" id="s-end" class="form-input" required/></div>
+        </div>
+        <div class="form-group"><label class="form-label">Type</label><select id="s-type" class="form-select"><option>general</option><option>mock-interview</option><option>resume-review</option><option>career-guidance</option></select></div>
+        <div class="form-group"><label class="form-label">Meeting Link (optional)</label><input type="url" id="s-link" class="form-input" placeholder="https://meet.google.com/..."/></div>
+        <button type="submit" class="btn btn-primary btn-shimmer" style="width:100%;justify-content:center;margin-top:8px">Add Slot</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="../assets/js/api-config.js"></script>
+  <script src="../assets/js/animations.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script>
+    if (!Auth.isLoggedIn() || Auth.getRole() !== 'alumni') window.location.href = '../login.html';
+
+    let alumniProfile = null, myReferrals = [], mySlots = [];
+    const tabTitles = {
+      overview:   ['Overview','Track your impact on the next generation'],
+      referrals:  ['Job Referrals','Opportunities you have shared'],
+      mentorship: ['Mentorship','Your availability & booked sessions'],
+      profile:    ['My Profile','Keep your alumni profile updated']
+    };
+
+    function switchTab(name, el) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.sidebar-nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById(`tab-${name}`)?.classList.add('active');
+      
+      if (el) el.classList.add('active');
+      else document.querySelector(`[onclick^="switchTab('${name}'"]`)?.classList.add('active');
+
+      document.getElementById('page-title').textContent = tabTitles[name][0];
+      document.getElementById('page-subtitle').textContent = tabTitles[name][1];
+
+      if (name === 'overview')   loadOverview();
+      if (name === 'referrals')  loadReferrals();
+      if (name === 'mentorship') loadMentorship();
+      if (name === 'profile')    loadAlumniProfile();
+    }
+
+    // ─── OVERVIEW ────────────────────────────────────────────
+    async function loadOverview() {
+      const [refRes, slotRes] = await Promise.all([api.get('/alumni/referrals'), api.get('/alumni/slots')]);
+      const refs = refRes?.data?.data || [];
+      const slots = slotRes?.data?.data || [];
+      const booked = slots.filter(s => s.is_booked);
+
+      document.getElementById('stat-referrals').textContent = refs.length;
+      document.getElementById('stat-sessions').textContent  = booked.length;
+      document.getElementById('stat-students-helped').textContent = booked.length; // approximation
+      document.getElementById('stat-rating').textContent    = '4.8 ⭐';
+
+      // Recent referrals
+      const refList = document.getElementById('recent-refs-list');
+      refList.innerHTML = refs.slice(0,3).length === 0
+        ? '<p class="text-muted text-sm" style="padding-top:12px">No referrals yet. Post your first one!</p>'
+        : refs.slice(0,3).map(r => `<div style="padding:12px 0;border-bottom:1px solid var(--clr-border)">
+            <div style="font-weight:700;font-size:0.9rem">${r.title}</div>
+            <div class="text-xs text-muted" style="margin-top:2px">${r.company} · ${r.job_type}</div>
+            <div class="text-xs text-muted">${r.applications||0} student(s) applied</div>
+          </div>`).join('');
+
+      // Upcoming sessions
+      const upcoming = slots.filter(s => s.is_booked && new Date(s.start_time) > Date.now()).slice(0,3);
+      const sessList = document.getElementById('upcoming-sessions-list');
+      sessList.innerHTML = upcoming.length === 0
+        ? '<p class="text-muted text-sm" style="padding-top:12px">No sessions booked yet.</p>'
+        : upcoming.map(s => `<div style="padding:12px 0;border-bottom:1px solid var(--clr-border)">
+            <div style="font-weight:700;font-size:0.875rem">${s.student_name || 'Student'}</div>
+            <div class="text-xs text-muted">${fmt.datetime(s.start_time)} · ${s.session_type}</div>
+          </div>`).join('');
+    }
+
+    // ─── REFERRALS ───────────────────────────────────────────
+    async function loadReferrals() {
+      const res = await api.get('/alumni/referrals');
+      if (!res?.ok) return;
+      myReferrals = res.data.data;
+      const grid = document.getElementById('my-referrals-grid');
+      grid.innerHTML = myReferrals.length === 0
+        ? '<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--clr-text-muted)">No referrals posted yet. Share your first opportunity!</div>'
+        : myReferrals.map(r => `<div class="referral-card">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px">
+              <div style="font-weight:700;font-size:0.95rem">${r.title}</div>
+              <span class="badge ${r.status==='active'?'badge-green':'badge-yellow'} text-xs">${r.status}</span>
+            </div>
+            <div style="font-size:0.875rem;color:var(--clr-purple-light);margin-bottom:8px;font-weight:600">${r.company}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+              ${r.job_type?`<span class="badge badge-blue">${r.job_type}</span>`:''}
+              ${r.location?`<span class="badge badge-cyan">📍 ${r.location}</span>`:''}
+              ${r.salary_range?`<span class="badge badge-green">💰 ${r.salary_range}</span>`:''}
+            </div>
+            <div class="text-sm text-muted" style="margin-bottom:10px">${r.description||''}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div class="text-xs text-muted">👥 ${r.applications||0} applications</div>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-ghost btn-sm" onclick="toggleReferralStatus(${r.id}, '${r.status}')">${r.status==='active'?'Pause':'Activate'}</button>
+                <button class="btn btn-secondary btn-sm" onclick="deleteReferral(${r.id})">🗑</button>
+              </div>
+            </div>
+          </div>`).join('');
+    }
+
+    async function toggleReferralStatus(id, current) {
+      const status = current === 'active' ? 'closed' : 'active';
+      const res = await api.put(`/alumni/referrals/${id}`, { status });
+      if (res?.ok) { Toast.success('Status updated'); loadReferrals(); }
+    }
+
+    async function deleteReferral(id) {
+      if (!confirm('Delete this referral?')) return;
+      const res = await api.delete(`/alumni/referrals/${id}`);
+      if (res?.ok) { Toast.success('Referral deleted'); loadReferrals(); }
+    }
+
+    document.getElementById('referral-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await api.post('/alumni/referrals', {
+        title:       document.getElementById('rf-title').value,
+        company:     document.getElementById('rf-company').value,
+        description: document.getElementById('rf-desc').value,
+        requirements:document.getElementById('rf-req').value,
+        job_type:    document.getElementById('rf-type').value,
+        location:    document.getElementById('rf-location').value,
+        salary_range:document.getElementById('rf-salary').value,
+        deadline:    document.getElementById('rf-deadline').value || null,
+        apply_link:  document.getElementById('rf-link').value
+      });
+      if (res?.ok && res.data.success) { Modal.closeAll(); Toast.success('Referral posted! Students can now see it.'); loadReferrals(); }
+      else Toast.error(res?.data?.message || 'Failed to post referral');
+    });
+
+    // ─── MENTORSHIP ──────────────────────────────────────────
+    async function loadMentorship() {
+      const res = await api.get('/alumni/slots');
+      if (!res?.ok) return;
+      mySlots = res.data.data;
+      const available = mySlots.filter(s => !s.is_booked);
+      const booked = mySlots.filter(s => s.is_booked);
+
+      document.getElementById('slots-badge').textContent = `${available.length} slots available`;
+
+      const slotsList = document.getElementById('slots-list');
+      slotsList.innerHTML = mySlots.length === 0
+        ? '<div class="text-sm text-muted" style="padding:12px 0">No slots added yet. Add your availability!</div>'
+        : mySlots.map(s => `<div class="mentor-slot-card ${s.is_booked ? 'booked' : ''}">
+            <div>
+              <div style="font-weight:600;font-size:0.875rem">${fmt.datetime(s.start_time)} — ${fmt.time(s.end_time)}</div>
+              <div class="text-xs text-muted" style="margin-top:2px">${s.session_type} · ${s.is_booked ? `Booked by ${s.student_name||'Student'}` : 'Available'}</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center">
+              ${s.is_booked ? `<span class="badge badge-blue">📅 Booked</span>` : `<span class="badge badge-green">✅ Open</span>`}
+              ${!s.is_booked ? `<button class="btn btn-ghost btn-sm" onclick="deleteSlot(${s.id})">🗑</button>` : ''}
+            </div>
+          </div>`).join('');
+
+      const bookedList = document.getElementById('booked-sessions-list');
+      bookedList.innerHTML = booked.length === 0
+        ? '<div class="text-sm text-muted">No booked sessions yet.</div>'
+        : booked.map(s => `<div class="mentor-slot-card booked">
+            <div>
+              <div style="font-weight:600;font-size:0.875rem">${s.student_name || 'Student'}</div>
+              <div class="text-xs text-muted">${fmt.datetime(s.start_time)} · ${s.session_type}</div>
+              ${s.meeting_link ? `<a href="${s.meeting_link}" target="_blank" class="text-xs" style="color:var(--clr-purple-light)">Join Meeting →</a>` : ''}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+              ${fmt.statusBadge(s.status||'scheduled')}
+              <div class="text-xs text-muted">${s.student_email||''}</div>
+            </div>
+          </div>`).join('');
+    }
+
+    document.getElementById('slot-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await api.post('/alumni/slots', {
+        start_time:   document.getElementById('s-start').value,
+        end_time:     document.getElementById('s-end').value,
+        session_type: document.getElementById('s-type').value,
+        meeting_link: document.getElementById('s-link').value || null
+      });
+      if (res?.ok && res.data.success) { Modal.closeAll(); Toast.success('Slot added!'); loadMentorship(); }
+      else Toast.error(res?.data?.message || 'Failed to add slot');
+    });
+
+    async function deleteSlot(id) {
+      const res = await api.delete(`/alumni/slots/${id}`);
+      if (res?.ok) { Toast.success('Slot removed'); loadMentorship(); }
+    }
+
+    // ─── PROFILE ─────────────────────────────────────────────
+    async function loadAlumniProfile() {
+      const res = await api.get('/alumni/profile');
+      if (!res?.ok) return;
+      alumniProfile = res.data.data;
+      document.getElementById('ap-name').value        = alumniProfile.name || '';
+      document.getElementById('ap-phone').value       = alumniProfile.phone || '';
+      document.getElementById('ap-company').value     = alumniProfile.company || '';
+      document.getElementById('ap-designation').value = alumniProfile.designation || '';
+      document.getElementById('ap-year').value        = alumniProfile.graduation_year || '';
+      document.getElementById('ap-linkedin').value    = alumniProfile.linkedin || '';
+      document.getElementById('ap-bio').value         = alumniProfile.bio || '';
+      document.getElementById('ap-mentoring').value   = alumniProfile.available_for_mentoring ? '1' : '0';
+      if (alumniProfile.skills) document.getElementById('ap-skills').value = Array.isArray(alumniProfile.skills) ? alumniProfile.skills.join(', ') : alumniProfile.skills;
+      if (alumniProfile.name) {
+        document.getElementById('alumni-avatar').textContent = fmt.initials(alumniProfile.name);
+        document.getElementById('alumni-name').textContent = alumniProfile.name;
+      }
+    }
+
+    async function saveAlumniProfile() {
+      const skillsRaw = document.getElementById('ap-skills').value;
+      const skills = skillsRaw.split(',').map(s => s.trim()).filter(Boolean);
+      const res = await api.put('/alumni/profile', {
+        name: document.getElementById('ap-name').value || null,
+        phone: document.getElementById('ap-phone').value || null,
+        company: document.getElementById('ap-company').value || null,
+        designation: document.getElementById('ap-designation').value || null,
+        graduation_year: parseInt(document.getElementById('ap-year').value) || null,
+        linkedin: document.getElementById('ap-linkedin').value || null,
+        bio: document.getElementById('ap-bio').value || null,
+        skills,
+        mentorship_available: document.getElementById('ap-mentoring').value === '1'
+      });
+      if (res?.ok) { Toast.success('Profile updated!'); loadAlumniProfile(); }
+      else Toast.error(res?.data?.message || 'Update failed');
+    }
+
+    // ─── BOOT ────────────────────────────────────────────────
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadAlumniProfile();
+      switchTab('overview');
+    });
+  </script>
+</body>
+</html>

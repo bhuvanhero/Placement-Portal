@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Portal — PlacementPro</title>
+  <link rel="stylesheet" href="../assets/css/main.css"/>
+  <link rel="stylesheet" href="../assets/css/animations.css"/>
+  <link rel="stylesheet" href="../assets/css/responsive.css"/>
+  <style>
+    .drive-card { background: var(--clr-bg-card); border: 1px solid var(--clr-border); border-radius: var(--radius-lg); padding: 22px; transition: all 0.3s ease; }
+    .drive-card:hover { border-color: rgba(59,130,246,0.35); transform: translateY(-4px); box-shadow: 0 16px 48px rgba(59,130,246,0.1); }
+    .drive-card.applied { border-color: rgba(16,185,129,0.25); background: rgba(16,185,129,0.03); }
+    .drives-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .drive-company-logo { width: 44px; height: 44px; border-radius: 10px; background: var(--grad-primary); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 800; color: #fff; }
+    .wizard-steps { display: flex; gap: 0; margin-bottom: 28px; position: relative; }
+    .wizard-steps::before { content:''; position:absolute; top:20px; left:20px; right:20px; height:2px; background:var(--clr-border); z-index:0; }
+    .wiz-step { display:flex; flex-direction:column; align-items:center; flex:1; position:relative; z-index:1; }
+    .wiz-dot { width:40px; height:40px; border-radius:50%; background:var(--clr-bg-secondary); border:2px solid var(--clr-border); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.9rem; transition:all 0.3s; cursor:pointer; }
+    .wiz-step.active .wiz-dot { background:var(--clr-purple); border-color:var(--clr-purple); color:#fff; box-shadow:0 0 0 6px rgba(168,85,247,0.15); }
+    .wiz-step.done .wiz-dot { background:var(--clr-emerald); border-color:var(--clr-emerald); color:#fff; }
+    .wiz-label { font-size:0.7rem; color:var(--clr-text-muted); margin-top:8px; text-align:center; white-space:nowrap; }
+    .wiz-step.active .wiz-label, .wiz-step.done .wiz-label { color:var(--clr-purple-light); }
+    .resume-section { display:none; }
+    .resume-section.active { display:block; animation:fadeSlideIn 0.3s ease; }
+    @keyframes fadeSlideIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    .skill-tag { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; background:rgba(168,85,247,0.1); border:1px solid rgba(168,85,247,0.25); border-radius:100px; font-size:0.8rem; color:var(--clr-purple-light); }
+    .skill-tag button { background:none; border:none; color:inherit; cursor:pointer; font-size:0.9rem; line-height:1; }
+    .notif-item { padding:14px 16px; border-bottom:1px solid var(--clr-border); display:flex; gap:12px; align-items:flex-start; transition:background 0.2s; }
+    .notif-item:hover { background:rgba(255,255,255,0.02); }
+    .notif-item.unread { border-left:3px solid var(--clr-purple); background:rgba(168,85,247,0.04); }
+    .notif-dot { width:8px; height:8px; border-radius:50%; background:var(--clr-purple); flex-shrink:0; margin-top:6px; }
+    .kanban-board { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+    .kanban-col { background:var(--clr-bg-card); border:1px solid var(--clr-border); border-radius:var(--radius-md); padding:14px; }
+    .kanban-col-label { font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px; }
+    .kanban-card { background:rgba(255,255,255,0.04); border:1px solid var(--clr-border); border-radius:10px; padding:10px; font-size:0.8rem; margin-bottom:8px; }
+
+    /* ─── RESPONSIVE OVERRIDES ─── */
+    @media (max-width: 991px) {
+      .sidebar.open { transform: translateX(0); }
+    }
+
+    @media (max-width: 768px) {
+      .page-header { margin-bottom: 20px; }
+      .page-title { font-size: 1.5rem; }
+      .drives-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .wizard-steps { overflow-x: auto; padding-bottom: 10px; }
+      .wiz-step { min-width: 80px; }
+      .wiz-label { display: none; } /* Hide labels on mobile to save space */
+      .wiz-dot { width: 32px; height: 32px; font-size: 0.8rem; }
+      
+      #profile-form-wrap div[style*="grid-template-columns:1fr 1fr"] {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .btn { padding: 10px 16px; font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">🎯</div>
+        <div>
+          <div class="sidebar-title">PlacementPro</div>
+          <div class="sidebar-subtitle">Student Portal</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section-label">My Hub</div>
+        <div class="sidebar-nav-item active" onclick="switchTab('drives', this)"><span class="nav-icon">🏢</span>Open Drives</div>
+        <div class="sidebar-nav-item" onclick="switchTab('applications', this)"><span class="nav-icon">📋</span>My Applications</div>
+        <div class="sidebar-nav-item" onclick="switchTab('interviews', this)"><span class="nav-icon">📅</span>Interviews</div>
+        <div class="sidebar-nav-item" onclick="switchTab('notifications', this)"><span class="nav-icon">🔔</span>Notifications <span class="nav-badge" id="notif-badge" style="display:none">0</span></div>
+        <div class="sidebar-section-label">Career</div>
+        <div class="sidebar-nav-item" onclick="switchTab('resume', this)"><span class="nav-icon">📄</span>Resume Wizard</div>
+        <div class="sidebar-nav-item" onclick="switchTab('profile', this)"><span class="nav-icon">👤</span>My Profile</div>
+        <div class="sidebar-nav-item" onclick="switchTab('mentors', this)"><span class="nav-icon">🌟</span>Find Mentors</div>
+        <div class="sidebar-nav-item" onclick="switchTab('referrals', this)"><span class="nav-icon">🔗</span>Job Referrals</div>
+        <div class="sidebar-section-label">Identity</div>
+        <div class="sidebar-nav-item" onclick="switchTab('verification', this)" id="nav-vaeliq"><span class="nav-icon">💎</span>VÆLIQ-QR Verified</div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar" id="student-avatar">ST</div>
+          <div><div class="user-name" id="student-name">Student</div><div class="user-role">STUDENT</div></div>
+        </div>
+        <button class="btn btn-secondary btn-sm w-full" style="justify-content:center" data-logout>🚪 Logout</button>
+      </div>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- MAIN -->
+    <main class="main-content">
+      <div class="page-header-inner" style="margin-bottom:28px">
+        <div>
+          <button class="btn btn-secondary btn-sm" id="sidebar-toggle" style="display:none">☰</button>
+          <h1 class="page-title" id="page-title">Open Drives</h1>
+          <p class="page-subtitle" id="page-subtitle">Companies looking for students like you</p>
+        </div>
+        <div id="page-actions"></div>
+      </div>
+
+      <!-- ─── DRIVES ─── -->
+      <div class="tab-content active" id="tab-drives">
+        <div style="display:flex;gap:10px;margin-bottom:var(--space-lg);flex-wrap:wrap">
+          <div class="search-box"><span>🔍</span><input type="text" id="drive-search" placeholder="Search company or title..." /></div>
+          <select id="drive-type-filter" class="form-select" style="width:160px"><option value="">All Types</option><option value="full-time">Full-Time</option><option value="internship">Internship</option></select>
+        </div>
+        <div class="drives-grid stagger-children" id="drives-grid">
+          <div style="grid-column:1/-1;text-align:center;padding:60px 20px">
+            <div class="spinner" style="margin:0 auto 16px"></div>
+            <p class="text-muted">Loading eligible drives...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── APPLICATIONS ─── -->
+      <div class="tab-content" id="tab-applications">
+        <div id="kanban-board-wrap" class="kanban-board" style="margin-bottom:var(--space-lg)"></div>
+        <div class="table-container">
+          <div class="table-header"><span class="table-title">Application Timeline</span></div>
+          <table class="data-table">
+            <thead><tr><th>Company</th><th>Drive</th><th>Applied</th><th>Status</th><th>Progress</th></tr></thead>
+            <tbody id="app-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── INTERVIEWS ─── -->
+      <div class="tab-content" id="tab-interviews">
+        <div id="interviews-list" style="display:flex;flex-direction:column;gap:var(--space-md)">
+          <div style="text-align:center;padding:60px"><div class="spinner" style="margin:0 auto 16px"></div></div>
+        </div>
+      </div>
+
+      <!-- ─── NOTIFICATIONS ─── -->
+      <div class="tab-content" id="tab-notifications">
+        <div class="tab-section-header">
+          <h3>Notifications</h3>
+          <button class="btn btn-ghost btn-sm" onclick="markAllRead()">✓ Mark all read</button>
+        </div>
+        <div class="table-container">
+          <div id="notif-list"></div>
+        </div>
+      </div>
+
+      <!-- ─── RESUME WIZARD ─── -->
+      <div class="tab-content" id="tab-resume">
+        <div class="wizard-steps" id="wiz-steps">
+          <div class="wiz-step active" data-step="1" onclick="goWizStep(1)"><div class="wiz-dot">1</div><div class="wiz-label">Personal</div></div>
+          <div class="wiz-step" data-step="2" onclick="goWizStep(2)"><div class="wiz-dot">2</div><div class="wiz-label">Education</div></div>
+          <div class="wiz-step" data-step="3" onclick="goWizStep(3)"><div class="wiz-dot">3</div><div class="wiz-label">Experience</div></div>
+          <div class="wiz-step" data-step="4" onclick="goWizStep(4)"><div class="wiz-dot">4</div><div class="wiz-label">Projects</div></div>
+          <div class="wiz-step" data-step="5" onclick="goWizStep(5)"><div class="wiz-dot">5</div><div class="wiz-label">Links</div></div>
+          <div class="wiz-step" data-step="6" onclick="goWizStep(6)"><div class="wiz-dot">✓</div><div class="wiz-label">Generate</div></div>
+        </div>
+        <div style="background:var(--clr-bg-card);border:1px solid var(--clr-border);border-radius:var(--radius-lg);padding:28px">
+          <!-- Step 1 -->
+          <div class="resume-section active" id="wiz-1">
+            <h3 style="font-weight:700;margin-bottom:18px">Personal Information</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div class="form-group"><label class="form-label">Full Name *</label><input type="text" id="r-name" class="form-input" placeholder="Arjun Sharma"/></div>
+              <div class="form-group"><label class="form-label">Phone *</label><input type="text" id="r-phone" class="form-input" placeholder="9876543210"/></div>
+              <div class="form-group"><label class="form-label">Email</label><input type="email" id="r-email" class="form-input" readonly style="opacity:0.6"/></div>
+              <div class="form-group"><label class="form-label">Date of Birth</label><input type="date" id="r-dob" class="form-input"/></div>
+            </div>
+            <div class="form-group"><label class="form-label">Professional Summary</label><textarea id="r-summary" class="form-textarea" rows="3" placeholder="Motivated CS student with passion for full-stack development..."></textarea></div>
+            <button class="btn btn-primary" onclick="goWizStep(2)">Next: Education →</button>
+          </div>
+
+          <!-- Step 2: Education -->
+          <div class="resume-section" id="wiz-2">
+            <h3 style="font-weight:700;margin-bottom:18px">Education Details</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div class="form-group"><label class="form-label">College/University</label><input type="text" id="r-college" class="form-input" placeholder="e.g. Stanford University"/></div>
+              <div class="form-group"><label class="form-label">Degree & Branch</label><input type="text" id="r-branch" class="form-input" placeholder="e.g. B.Tech in Computer Science"/></div>
+              <div class="form-group"><label class="form-label">CGPA / Percentage</label><input type="text" id="r-cgpa" class="form-input" placeholder="e.g. 9.2/10.0"/></div>
+              <div class="form-group"><label class="form-label">Graduation Year</label><input type="text" id="r-year" class="form-input" placeholder="e.g. 2025"/></div>
+              <div class="form-group"><label class="form-label">10th % (Standard 10)</label><input type="text" id="r-tenth" class="form-input" placeholder="e.g. 95%"/></div>
+              <div class="form-group"><label class="form-label">12th % (Standard 12)</label><input type="text" id="r-twelfth" class="form-input" placeholder="e.g. 92%"/></div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:8px">
+              <button class="btn btn-secondary" onclick="goWizStep(1)">← Back</button>
+              <button class="btn btn-primary" onclick="goWizStep(3)">Next: Experience →</button>
+            </div>
+          </div>
+
+          <!-- Step 3: Professional Experience -->
+          <div class="resume-section" id="wiz-3">
+            <h3 style="font-weight:700;margin-bottom:18px">Work Experience / Internships</h3>
+            <div class="form-group">
+              <label class="form-label">Work History (One per line, Format: Company | Role | Duration | Description)</label>
+              <textarea id="r-experience" class="form-textarea" rows="6" placeholder="Google | SWE Intern | June 2024 - Aug 2024 | Worked on cloud scalability using Go and Kubernetes. Implemented 3 new API endpoints for internal dashboard."></textarea>
+              <p class="text-muted" style="font-size:0.75rem;margin-top:6px">Tip: Use bullet points or short sentences for the description.</p>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:8px">
+              <button class="btn btn-secondary" onclick="goWizStep(2)">← Back</button>
+              <button class="btn btn-primary" onclick="goWizStep(4)">Next: Projects & Skills →</button>
+            </div>
+          </div>
+
+          <!-- Step 4: Projects & Skills -->
+          <div class="resume-section" id="wiz-4">
+            <h3 style="font-weight:700;margin-bottom:18px">Projects & Technical Skills</h3>
+            <div class="form-group">
+              <label class="form-label">Technical Skills</label>
+              <div style="display:flex;gap:8px;margin-bottom:10px">
+                <input type="text" id="skill-input" class="form-input" placeholder="Add skill (e.g. Python, React)" style="flex:1"/>
+                <button class="btn btn-ghost" onclick="addSkill()">Add</button>
+              </div>
+              <div id="skills-box" style="display:flex;flex-wrap:wrap;gap:6px;min-height:32px;padding:8px;background:rgba(0,0,0,0.2);border-radius:8px;border:1px solid var(--clr-border)"></div>
+            </div>
+            <div class="form-group" style="margin-top:16px">
+              <label class="form-label">Academic/Side Projects (Format: Title | Tech Used | Description)</label>
+              <textarea id="r-projects" class="form-textarea" rows="5" placeholder="PlacementPro | React, Node.js, MySQL | Full-stack platform for campus placements."></textarea>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:8px">
+              <button class="btn btn-secondary" onclick="goWizStep(3)">← Back</button>
+              <button class="btn btn-primary" onclick="goWizStep(5)">Next: Links →</button>
+            </div>
+          </div>
+
+          <!-- Step 5: Online Profiles & Achievements -->
+          <div class="resume-section" id="wiz-5">
+            <h3 style="font-weight:700;margin-bottom:18px">Profiles & Achievements</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div class="form-group"><label class="form-label">LinkedIn URL</label><input type="url" id="r-linkedin" class="form-input" placeholder="linkedin.com/in/yourprofile"/></div>
+              <div class="form-group"><label class="form-label">GitHub URL</label><input type="url" id="r-github" class="form-input" placeholder="github.com/yourhandle"/></div>
+              <div class="form-group"><label class="form-label">Portfolio URL</label><input type="url" id="r-portfolio" class="form-input" placeholder="yourportfolio.com"/></div>
+            </div>
+            <div class="form-group"><label class="form-label">Awards & Certifications</label><textarea id="r-achievements" class="form-textarea" rows="4" placeholder="Smart India Hackathon Finalist | Google Cloud Career Launchpad Certificate"></textarea></div>
+            <div style="display:flex;gap:10px;margin-top:8px">
+              <button class="btn btn-secondary" onclick="goWizStep(4)">← Back</button>
+              <button class="btn btn-primary" onclick="goWizStep(6)">Preview & Finalize →</button>
+            </div>
+          </div>
+
+          <!-- Step 6: Review & ready -->
+          <div class="resume-section" id="wiz-6">
+            <h3 style="font-weight:700;margin-bottom:8px">🎉 Resume Ready!</h3>
+            <p class="text-muted" style="margin-bottom:20px">Your resume data has been saved. Download or view your professional PDF resume.</p>
+            <div id="resume-preview" style="background:rgba(168,85,247,0.05);border:1px solid rgba(168,85,247,0.2);border-radius:14px;padding:20px;margin-bottom:20px;font-size:0.875rem;line-height:1.8"></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-primary btn-shimmer" onclick="generateResumePDF()">📥 Download PDF</button>
+              <button class="btn btn-secondary" onclick="saveProfile()">💾 Save Profile</button>
+              <button class="btn btn-ghost" onclick="goWizStep(1)">✏️ Edit</button>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PROFILE ─── -->
+      <div class="tab-content" id="tab-profile">
+        <div class="tab-profile-grid profile-tab-wrap">
+          <div class="profile-tab-main">
+            <div class="profile-card" id="profile-form-wrap">
+              <h3 class="profile-card-title">Edit Profile</h3>
+              <div id="verified-banner" class="profile-verified-banner" style="display:none">
+                🔒 Profile is locked after TPO verification. Contact TPO to make changes.
+              </div>
+              <div class="profile-form-grid">
+                <div class="form-group"><label class="form-label">Full Name</label><input type="text" id="p-name" class="form-input"/></div>
+                <div class="form-group"><label class="form-label">Roll Number</label><input type="text" id="p-roll" class="form-input"/></div>
+                <div class="form-group"><label class="form-label">Phone</label><input type="tel" id="p-phone" class="form-input"/></div>
+                <div class="form-group"><label class="form-label">CGPA</label><input type="number" id="p-cgpa" class="form-input" step="0.01" min="0" max="10"/></div>
+                <div class="form-group"><label class="form-label">Backlogs</label><input type="number" id="p-backlogs" class="form-input" min="0"/></div>
+                <div class="form-group"><label class="form-label">Branch</label><select id="p-branch" class="form-select"><option>Computer Science</option><option>Information Technology</option><option>Electronics</option><option>Mechanical Engineering</option><option>Civil Engineering</option><option>Mathematics</option></select></div>
+                <div class="form-group"><label class="form-label">Batch Year</label><input type="number" id="p-year" class="form-input" min="2020" max="2030"/></div>
+                <div class="form-group"><label class="form-label">Portfolio URL</label><input type="text" id="p-portfolio" class="form-input" placeholder="mysite.com"/></div>
+              </div>
+              <div class="form-group"><label class="form-label">LinkedIn</label><input type="text" id="p-linkedin" class="form-input" placeholder="linkedin.com/in/..."/></div>
+              <div class="form-group"><label class="form-label">GitHub</label><input type="text" id="p-github" class="form-input" placeholder="github.com/..."/></div>
+              <button class="btn btn-primary btn-shimmer profile-save-btn" onclick="saveProfile()" id="save-profile-btn">💾 Save Changes</button>
+            </div>
+
+            <!-- Achievements Hub -->
+            <div class="profile-card">
+              <div class="profile-card-header">
+                <h3 class="profile-card-title">Competitions & Achievements</h3>
+                <button class="btn btn-ghost btn-sm" onclick="showAddAchievement()">+ Add New</button>
+              </div>
+              <div id="achievements-list" class="profile-achievements-list">
+                <!-- Achievements loaded here -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sidebar: Portfolio QR -->
+          <div class="profile-tab-sidebar">
+            <div class="profile-qr-card">
+              <h4 class="profile-qr-title">Portfolio QR Scan</h4>
+              <p class="profile-qr-desc text-muted">Recruiters can scan this to see your verified student capacity instantly.</p>
+              <div id="p-qr-container" class="profile-qr-container">
+                <div id="p-qr-placeholder" class="profile-qr-placeholder">
+                   <span class="profile-qr-icon">📋</span>
+                   Not Verified
+                </div>
+                <img id="p-qr-display" src="" class="profile-qr-image" alt="QR Code" style="display:none" />
+              </div>
+              <div id="p-v-score" class="profile-qr-score" style="display:none">
+                <span class="badge badge-purple profile-qr-badge">✨ Trust Score: <span id="p-score-val">0</span></span>
+              </div>
+              <button class="btn btn-secondary btn-sm w-full" onclick="switchTab('verification')">Get Verified →</button>
+            </div>
+            <div class="profile-tip-card">
+              <h5 class="profile-tip-title">📈 Pro Tip</h5>
+              <p class="text-muted profile-tip-text">Adding GitHub and LinkedIn links significantly increases your trust score for technical roles.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── MENTORS ─── -->
+      <div class="tab-content" id="tab-mentors">
+        <div class="drives-grid stagger-children" id="mentors-grid">
+          <div style="grid-column:1/-1;text-align:center;padding:60px"><div class="spinner" style="margin:0 auto 16px"></div></div>
+        </div>
+      </div>
+
+      <!-- ─── REFERRALS ─── -->
+      <div class="tab-content" id="tab-referrals">
+        <div class="drives-grid stagger-children" id="referrals-grid">
+          <div style="grid-column:1/-1;text-align:center;padding:60px"><div class="spinner" style="margin:0 auto 16px"></div></div>
+        </div>
+      </div>
+
+      <!-- ─── VERIFICATION ─── -->
+      <div class="tab-content" id="tab-verification">
+        <div class="tab-verification-grid">
+          <!-- LEFT: STATUS & QR -->
+          <div style="background:var(--clr-bg-card);border:1px solid var(--clr-border);border-radius:var(--radius-lg);padding:24px;text-align:center">
+            <h3 style="font-weight:700;margin-bottom:12px">Your Verified Identity</h3>
+            <p class="text-muted" style="font-size:0.875rem;margin-bottom:24px">Your VÆLIQ-QR Code is generated upon successful certification verification.</p>
+            
+            <div id="qr-container" style="background:rgba(255,255,255,0.03);border:2px dashed var(--clr-border);border-radius:16px;padding:32px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;margin-bottom:20px;position:relative;overflow:hidden">
+              <div id="qr-placeholder" style="color:var(--clr-text-muted);font-size:0.875rem">
+                <div style="font-size:2rem;margin-bottom:10px">💎</div>
+                Pending Verification
+              </div>
+              <img id="qr-display" src="" style="display:none;width:100%;height:100%;object-fit:contain" alt="VÆLIQ-QR CODE" />
+            </div>
+
+            <div id="verification-score-badge" style="display:none;margin-bottom:20px">
+              <span class="badge badge-purple" style="font-size:0.9rem;padding:8px 16px">💎 Verification Score: <span id="v-score">0</span></span>
+            </div>
+            
+            <button class="btn btn-ghost btn-sm w-full" id="download-qr-btn" style="display:none" onclick="downloadQR()">📥 Download QR Code</button>
+          </div>
+
+          <!-- RIGHT: ACTION & HISTORY -->
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div style="background:var(--clr-bg-card);border:1px solid var(--clr-border);border-radius:var(--radius-lg);padding:24px">
+              <h3 style="font-weight:700;margin-bottom:8px">Submit for Verification</h3>
+              <p class="text-muted" style="font-size:0.8rem;margin-bottom:18px">Upload your industry certified credentials to match company requirements.</p>
+              
+              <div class="form-group">
+                <label class="form-label">Select Target Company Criteria</label>
+                <select id="v-company" class="form-select">
+                  <option value="">-- Choose Company --</option>
+                  <option value="1">Google India (8.5 CGPA, Python, ML)</option>
+                  <option value="2">Microsoft (8.0 CGPA, C#, Azure)</option>
+                  <option value="3">Amazon SDE (8.2 CGPA, Java, System Design)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Certification Title</label>
+                <input type="text" id="v-title" class="form-input" placeholder="e.g. AWS Certified Cloud Practitioner" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Issuing Organization</label>
+                <input type="text" id="v-issuer" class="form-input" placeholder="e.g. Amazon Web Services" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Upload Certificate (PDF/JPG/PNG)</label>
+                <div style="border:1px dashed var(--clr-border);border-radius:8px;padding:12px;text-align:center;cursor:pointer" onclick="document.getElementById('v-file').click()">
+                  <div id="v-file-label" style="font-size:0.8rem;color:var(--clr-text-muted)">Click to upload certificate</div>
+                  <input type="file" id="v-file" style="display:none" onchange="handleCertFile(this)" accept=".pdf,.jpg,.jpeg,.png" />
+                </div>
+              </div>
+
+              <button class="btn btn-primary btn-shimmer w-full" style="justify-content:center" id="verify-btn" onclick="submitVerification()">🚀 Verify & Generate QR →</button>
+            </div>
+
+            <div class="table-container">
+              <div class="table-header"><span class="table-title">Certification History</span></div>
+              <table class="data-table">
+                <thead><tr><th>Credential</th><th>Issuer</th><th>Status</th></tr></thead>
+                <tbody id="v-history-tbody">
+                  <tr><td colspan="3" style="text-align:center;padding:20px;color:var(--clr-text-muted)">No history yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/js/api-config.js"></script>
+  <script src="../assets/js/animations.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script>
+    if (!Auth.isLoggedIn() || Auth.getRole() !== 'student') window.location.href = '../login.html';
+
+    let studentProfile = null, allDrives = [], myApplications = [], wizSkills = [];
+    const tabTitles = {
+      drives:      ['Open Drives','Companies looking for students like you'],
+      applications:['My Applications','Track your application journey'],
+      interviews:  ['Upcoming Interviews','Your scheduled interview sessions'],
+      notifications:['Notifications','Stay updated on all activities'],
+      resume:      ['Resume Wizard','Build your professional resume in 6 steps'],
+      profile:     ['My Profile','Keep your information up to date'],
+      mentors:     ['Find Mentors','Connect with alumni professionals'],
+      referrals:   ['Job Referrals','Opportunities shared by alumni'],
+      verification:['VÆLIQ-QR Verification','Generate your secure, verified business identity']
+    };
+
+    function switchTab(name, el) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.sidebar-nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById(`tab-${name}`)?.classList.add('active');
+      
+      if (el) el.classList.add('active');
+      else document.querySelector(`[onclick^="switchTab('${name}'"]`)?.classList.add('active');
+
+      document.getElementById('page-title').textContent = tabTitles[name][0];
+      document.getElementById('page-subtitle').textContent = tabTitles[name][1];
+      if (name === 'drives')        loadDrives();
+      if (name === 'applications')  loadApplications();
+      if (name === 'interviews')    loadInterviews();
+      if (name === 'notifications') loadNotifications();
+      if (name === 'profile')       loadProfile();
+      if (name === 'resume')        prefillResume();
+      if (name === 'mentors')       loadMentors();
+      if (name === 'referrals')     loadReferrals();
+      if (name === 'verification')  loadVerificationStatus();
+    }
+
+    // ─── DRIVES ──────────────────────────────────────────────
+    async function loadDrives() {
+      const res = await api.get('/student/drives');
+      if (!res?.ok) { document.getElementById('drives-grid').innerHTML = '<div style="text-align:center;padding:60px;color:var(--clr-text-muted)">⚠️ Could not load drives</div>'; return; }
+      allDrives = res.data.data;
+      renderDrives(allDrives);
+    }
+
+    function renderDrives(drives) {
+      const grid = document.getElementById('drives-grid');
+      if (!drives.length) { grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--clr-text-muted)">No eligible drives found. Check back later!</div>'; return; }
+      grid.innerHTML = drives.map(d => {
+        const deadlineDiff = Math.ceil((new Date(d.application_deadline) - Date.now()) / 86400000);
+        const urgency = deadlineDiff <= 3 ? 'badge-red' : deadlineDiff <= 7 ? 'badge-yellow' : 'badge-green';
+        return `<div class="drive-card ${d.applied ? 'applied' : ''}">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+            <div class="drive-company-logo" style="background:linear-gradient(135deg,${getCompanyColor(d.company_name)})">${d.company_name?.charAt(0)}</div>
+            <div>
+              <div style="font-weight:700;font-size:0.95rem">${d.company_name}</div>
+              <div class="text-xs text-muted">${d.industry||'Technology'}</div>
+            </div>
+            <div style="margin-left:auto">${fmt.statusBadge(d.status)}</div>
+          </div>
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px">${d.title}</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+            <span class="badge badge-green">💰 ${fmt.currency(d.salary_package)}</span>
+            <span class="badge badge-purple">📊 Min ${d.min_cgpa} CGPA</span>
+            <span class="badge ${urgency}">⏰ ${deadlineDiff > 0 ? deadlineDiff+'d left' : 'Expired'}</span>
+          </div>
+          <div style="font-size:0.8rem;color:var(--clr-text-muted);margin-bottom:16px">📅 Drive Date: ${fmt.date(d.drive_date)} · ${d.venue||'TBD'}</div>
+          ${d.applied
+            ? `<div style="display:flex;align-items:center;gap:8px;padding:10px;background:rgba(16,185,129,0.08);border-radius:8px;border:1px solid rgba(16,185,129,0.2)"><span style="color:#34d399">✅</span><span style="font-size:0.875rem;color:#34d399;font-weight:600">Applied · ${d.application_status?.toUpperCase()}</span></div>`
+            : `<button class="btn btn-primary btn-sm btn-shimmer ripple w-full" style="justify-content:center" onclick="applyDrive(${d.id}, this)" ${deadlineDiff <= 0 ? 'disabled' : ''}>Apply Now →</button>`}
+        </div>`;
+      }).join('');
+    }
+
+    function getCompanyColor(name) { const h = name?.charCodeAt(0) % 360 || 200; return `hsl(${h},60%,35%),hsl(${(h+40)%360},60%,25%)`; }
+
+    document.getElementById('drive-search')?.addEventListener('input', e => {
+      const q = e.target.value.toLowerCase();
+      renderDrives(allDrives.filter(d => d.company_name?.toLowerCase().includes(q) || d.title?.toLowerCase().includes(q)));
+    });
+    document.getElementById('drive-type-filter')?.addEventListener('change', e => {
+      renderDrives(e.target.value ? allDrives.filter(d => d.job_type === e.target.value) : allDrives);
+    });
+
+    async function applyDrive(driveId, btn) {
+      btn.textContent = '⏳ Applying...'; btn.disabled = true;
+      const res = await api.post(`/student/apply/${driveId}`, {});
+      if (res?.ok && res.data.success) { Toast.success('Applied successfully! 🎉'); loadDrives(); }
+      else { Toast.error(res?.data?.message || 'Application failed'); btn.textContent = 'Apply Now →'; btn.disabled = false; }
+    }
+
+    // ─── APPLICATIONS (KANBAN + TABLE) ───────────────────────
+    async function loadApplications() {
+      const res = await api.get('/student/applications');
+      if (!res?.ok) return;
+      myApplications = res.data.data;
+      renderApplicationKanban(myApplications);
+      renderApplicationTable(myApplications);
+    }
+
+    function renderApplicationKanban(apps) {
+      const stages = ['applied','aptitude','technical','hr','selected','rejected'];
+      const colors = { applied:'badge-blue', aptitude:'badge-yellow', technical:'badge-cyan', hr:'badge-purple', selected:'badge-green', rejected:'badge-red' };
+      const board = document.getElementById('kanban-board-wrap');
+      board.innerHTML = stages.map(stage => {
+        const items = apps.filter(a => a.status === stage);
+        return `<div class="kanban-col">
+          <div class="kanban-col-label" style="color:var(--clr-text-muted)">${stage.toUpperCase()} <span class="badge ${colors[stage]}" style="font-size:0.65rem">${items.length}</span></div>
+          ${items.map(a => `<div class="kanban-card"><div style="font-weight:600;font-size:0.85rem">${a.company_name}</div><div class="text-xs text-muted">${a.drive_title?.substring(0,30)}...</div></div>`).join('') || '<div style="font-size:0.75rem;color:var(--clr-text-muted);padding:8px 0">None</div>'}
+        </div>`;
+      }).join('');
+    }
+
+    function renderApplicationTable(apps) {
+      const stages = ['applied','aptitude','technical','hr','selected','rejected'];
+      const tbody = document.getElementById('app-tbody');
+      tbody.innerHTML = apps.length === 0
+        ? '<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--clr-text-muted)">No applications yet. Apply to some drives! →</td></tr>'
+        : apps.map(a => {
+            const stepIdx = stages.indexOf(a.status);
+            return `<tr>
+              <td><div style="display:flex;align-items:center;gap:8px"><div class="drive-company-logo" style="width:32px;height:32px;font-size:0.75rem;background:linear-gradient(135deg,#7c3aed,#3b82f6)">${a.company_name?.charAt(0)}</div><strong>${a.company_name}</strong></div></td>
+              <td class="text-sm">${a.drive_title}</td>
+              <td class="text-sm text-muted">${fmt.date(a.applied_at)}</td>
+              <td>${fmt.statusBadge(a.status)}</td>
+              <td style="min-width:220px"><div class="status-timeline">
+                ${stages.slice(0,5).map((s,i) => `<div class="status-step ${i < stepIdx ? 'done' : i === stepIdx ? 'active' : ''}">
+                  <div class="status-dot">${i < stepIdx ? '✓' : i+1}</div>
+                  <div class="status-label">${s.charAt(0).toUpperCase()+s.slice(1)}</div>
+                </div>`).join('')}
+              </div></td>
+            </tr>`;
+          }).join('');
+    }
+
+    // ─── INTERVIEWS ──────────────────────────────────────────
+    async function loadInterviews() {
+      const res = await api.get('/student/interviews');
+      if (!res?.ok) return;
+      const interviews = res.data.data;
+      const el = document.getElementById('interviews-list');
+      el.innerHTML = interviews.length === 0
+        ? '<div style="text-align:center;padding:60px;color:var(--clr-text-muted)">📅 No upcoming interviews scheduled.</div>'
+        : interviews.map(i => `<div class="card" style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+            <div style="width:56px;height:56px;border-radius:12px;background:var(--grad-primary);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0">📅</div>
+            <div style="flex:1">
+              <div style="font-weight:700;font-size:1rem;margin-bottom:4px">${i.company_name} — ${i.drive_title}</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                <span class="badge badge-purple">${i.interview_type}</span>
+                <span class="badge badge-blue">${i.mode}</span>
+                ${fmt.statusBadge(i.status)}
+              </div>
+              <div style="font-size:0.875rem;color:var(--clr-text-muted)">🕐 ${fmt.datetime(i.scheduled_time)} · 📍 ${i.venue||'TBD'}</div>
+            </div>
+          </div>`).join('');
+    }
+
+    // ─── NOTIFICATIONS ───────────────────────────────────────
+    async function loadNotifications() {
+      const res = await api.get('/student/notifications');
+      if (!res?.ok) return;
+      const notifs = res.data.data;
+      const unread = notifs.filter(n => !n.is_read).length;
+      const badge = document.getElementById('notif-badge');
+      badge.textContent = unread; badge.style.display = unread ? '' : 'none';
+
+      document.getElementById('notif-list').innerHTML = notifs.length === 0
+        ? '<div style="text-align:center;padding:40px;color:var(--clr-text-muted)">No notifications</div>'
+        : notifs.map(n => `<div class="notif-item ${n.is_read ? '' : 'unread'}" onclick="markRead(${n.id}, this)">
+            ${!n.is_read ? '<div class="notif-dot"></div>' : '<div style="width:8px"></div>'}
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:0.9rem">${n.title}</div>
+              <div style="font-size:0.8rem;color:var(--clr-text-muted);margin-top:2px">${n.message||''}</div>
+              <div style="font-size:0.7rem;color:var(--clr-text-muted);margin-top:4px">${fmt.relative(n.created_at)}</div>
+            </div>
+            <span class="badge badge-${n.type==='drive'?'purple':n.type==='interview'?'blue':'cyan'}" style="font-size:0.65rem">${n.type}</span>
+          </div>`).join('');
+    }
+
+    async function markRead(id, el) {
+      await api.put(`/student/notifications/${id}/read`, {});
+      el.classList.remove('unread');
+    }
+    async function markAllRead() {
+      await api.put('/student/notifications/read-all', {});
+      loadNotifications();
+    }
+
+    // ─── PROFILE ─────────────────────────────────────────────
+    async function loadProfile() {
+      const res = await api.get('/student/profile');
+      if (!res?.ok) return;
+      studentProfile = res.data.data;
+      document.getElementById('p-name').value = studentProfile.name || '';
+      document.getElementById('p-roll').value = studentProfile.roll_number || '';
+      document.getElementById('p-phone').value = studentProfile.phone || '';
+      document.getElementById('p-cgpa').value = studentProfile.cgpa || '';
+      document.getElementById('p-backlogs').value = studentProfile.backlogs || '';
+      document.getElementById('p-branch').value = studentProfile.branch || '';
+      document.getElementById('p-year').value = studentProfile.batch_year || '';
+      document.getElementById('p-linkedin').value = studentProfile.linkedin || '';
+      document.getElementById('p-github').value = studentProfile.github || '';
+      document.getElementById('p-portfolio').value = studentProfile.portfolio_url || '';
+      
+      // Also sync Resume Wizard fields
+      fillResumeFromProfile();
+      
+      if (studentProfile.name) { document.getElementById('student-avatar').textContent = fmt.initials(studentProfile.name); document.getElementById('student-name').textContent = studentProfile.name; }
+      if (studentProfile.profile_verified) { document.getElementById('verified-banner').style.display = 'block'; document.getElementById('save-profile-btn').disabled = true; }
+
+      // Update Portfolio QR Widget & Verification Tab
+      if (studentProfile.qr_code_path) {
+        // Profile Tab Widget
+        document.getElementById('p-qr-placeholder').style.display = 'none';
+        document.getElementById('p-qr-display').src = studentProfile.qr_code_path;
+        document.getElementById('p-qr-display').style.display = 'block';
+        document.getElementById('p-score-val').textContent = studentProfile.verification_score || 0;
+        document.getElementById('p-v-score').style.display = 'block';
+
+        // Verification Tab (Synchronize)
+        const qrDisplay = document.getElementById('qr-display');
+        const qrPlaceholder = document.getElementById('qr-placeholder');
+        if (qrDisplay) {
+          qrDisplay.src = studentProfile.qr_code_path;
+          qrDisplay.style.display = 'block';
+          qrPlaceholder.style.display = 'none';
+          document.getElementById('v-score').textContent = studentProfile.verification_score || 0;
+          document.getElementById('verification-score-badge').style.display = 'block';
+          document.getElementById('download-qr-btn').style.display = 'flex';
+        }
+      }
+      
+      loadAchievements();
+    }
+
+    async function saveProfile() {
+      const isResumeTab = document.getElementById('tab-resume').classList.contains('active');
+      const getVal = (pId, rId) => {
+        const pVal = document.getElementById(pId)?.value;
+        const rVal = document.getElementById(rId)?.value;
+        return isResumeTab ? (rVal || pVal) : (pVal || rVal);
+      };
+
+      const skills = wizSkills.length > 0 ? wizSkills : (studentProfile?.skills || []);
+      const res = await api.put('/student/profile', {
+        name: getVal('p-name', 'r-name'),
+        phone: getVal('p-phone', 'r-phone'),
+        cgpa: parseFloat(getVal('p-cgpa', 'r-cgpa')) || undefined,
+        backlogs: parseInt(document.getElementById('p-backlogs').value) || undefined,
+        branch: getVal('p-branch', 'r-branch'),
+        batch_year: parseInt(getVal('p-year', 'r-year')) || undefined,
+        linkedin: getVal('p-linkedin', 'r-linkedin'),
+        github: getVal('p-github', 'r-github'),
+        portfolio_url: document.getElementById('p-portfolio').value || document.getElementById('r-portfolio').value,
+        roll_number: document.getElementById('p-roll').value.trim() || undefined,
+        skills,
+        // Resume Fields
+        tenth_marks: document.getElementById('r-tenth').value,
+        twelfth_marks: document.getElementById('r-twelfth').value,
+        resume_summary: document.getElementById('r-summary').value,
+        resume_experience: document.getElementById('r-experience').value,
+        resume_projects: document.getElementById('r-projects').value,
+        resume_achievements: document.getElementById('r-achievements').value
+      });
+      if (res?.ok) {
+        Toast.success('Profile saved successfully!');
+        loadProfile();
+      } else Toast.error(res?.data?.message || 'Save failed');
+    }
+
+    // ─── ACHIEVEMENTS JS ─────────────────────────────────────
+    async function loadAchievements() {
+      const res = await api.get('/student/achievements');
+      if (!res?.ok) return;
+      const list = document.getElementById('achievements-list');
+      list.innerHTML = res.data.data.length === 0 
+        ? '<div style="text-align:center;padding:20px;color:var(--clr-text-muted)">No achievements added yet.</div>'
+        : res.data.data.map(a => `
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--clr-border);border-radius:12px;padding:16px;display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:700;font-size:0.9rem">${a.title} <span class="badge badge-cyan" style="font-size:0.6rem;text-transform:uppercase">${a.category}</span></div>
+              <div style="font-size:0.8rem;color:var(--clr-text-muted);margin-top:2px">${a.description || ''}</div>
+              ${a.link ? `<a href="${a.link}" target="_blank" style="font-size:0.75rem;color:var(--clr-purple-light);display:block;margin-top:4px">🔗 View Link</a>` : ''}
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="deleteAchievement(${a.id})" style="color:var(--clr-pink)">🗑️</button>
+          </div>
+        `).join('');
+    }
+
+    async function showAddAchievement() {
+      const title = prompt("Achievement Title (e.g., Smart India Hackathon Winner)");
+      if (!title) return;
+      const category = prompt("Category: award, project, hackathon, other", "award");
+      const description = prompt("Brief Description");
+      const link = prompt("Link (Portfolio/Repo/Proof URL)");
+      
+      const res = await api.post('/student/achievements', { title, category, description, link });
+      if (res?.ok) { Toast.success('Achievement added!'); loadAchievements(); }
+    }
+
+    async function deleteAchievement(id) {
+      if (!confirm('Remove this achievement?')) return;
+      const res = await api.delete(`/student/achievements/${id}`);
+      if (res?.ok) { Toast.success('Removed'); loadAchievements(); }
+    }
+
+    // ─── RESUME WIZARD ───────────────────────────────────────
+    let currentWizStep = 1;
+    function goWizStep(n) {
+      document.querySelectorAll('.resume-section').forEach(s => s.classList.remove('active'));
+      document.getElementById(`wiz-${n}`)?.classList.add('active');
+      
+      const dots = document.querySelectorAll('.wiz-step');
+      dots.forEach(dot => {
+        const stepNum = parseInt(dot.getAttribute('data-step'));
+        dot.classList.remove('active', 'done');
+        if (stepNum === n) dot.classList.add('active');
+        else if (stepNum < n) dot.classList.add('done');
+      });
+
+      currentWizStep = n;
+      if (n === 6) buildResumePreview();
+    }
+
+    function addSkill() {
+      const inp = document.getElementById('skill-input');
+      const val = inp.value.trim();
+      if (!val || wizSkills.includes(val)) { inp.value=''; return; }
+      wizSkills.push(val);
+      renderSkills();
+      inp.value = '';
+    }
+    document.getElementById('skill-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addSkill(); } });
+
+    function removeSkill(s) { wizSkills = wizSkills.filter(x => x !== s); renderSkills(); }
+    function renderSkills() {
+      document.getElementById('skills-box').innerHTML = wizSkills.map(s => `<span class="skill-tag">${s}<button onclick="removeSkill('${s}')">×</button></span>`).join('');
+    }
+
+    function buildResumePreview() {
+      const data = {
+        name: document.getElementById('r-name').value || 'Your Name',
+        email: document.getElementById('r-email').value || 'email@example.com',
+        phone: document.getElementById('r-phone').value || '',
+        college: document.getElementById('r-college').value || 'College Name',
+        branch: document.getElementById('r-branch').value || 'Degree/Branch',
+        cgpa: document.getElementById('r-cgpa').value || '',
+        year: document.getElementById('r-year').value || '',
+        experience: document.getElementById('r-experience').value || '',
+        skills: wizSkills.join(', '),
+        linkedin: document.getElementById('r-linkedin').value,
+        github: document.getElementById('r-github').value,
+        summary: document.getElementById('r-summary').value
+      };
+      
+      const expCount = data.experience.split('\n').filter(l => l.trim()).length;
+      
+      document.getElementById('resume-preview').innerHTML = `
+        <div style="font-weight:800;font-size:1.4rem;color:var(--clr-purple-light);border-bottom:2px solid var(--clr-purple-light);padding-bottom:5px;margin-bottom:12px">${data.name}</div>
+        <div style="color:var(--clr-text-muted);font-size:0.85rem;margin-bottom:15px;display:flex;gap:10px;flex-wrap:wrap">
+          <span>📧 ${data.email}</span>
+          ${data.phone ? `<span>📞 ${data.phone}</span>` : ''}
+          ${data.linkedin ? `<span>🔗 LinkedIn</span>` : ''}
+        </div>
+        
+        <div style="margin-bottom:15px">
+          <div style="font-weight:700;font-size:0.9rem;text-transform:uppercase;color:var(--clr-purple-light);margin-bottom:8px;border-bottom:1px solid rgba(168,85,247,0.2)">Education</div>
+          <div style="font-weight:600">${data.college}</div>
+          <div style="font-size:0.85rem">${data.branch} | Class of ${data.year} | CGPA: ${data.cgpa}</div>
+        </div>
+
+        ${data.experience ? `
+        <div style="margin-bottom:15px">
+          <div style="font-weight:700;font-size:0.9rem;text-transform:uppercase;color:var(--clr-purple-light);margin-bottom:8px;border-bottom:1px solid rgba(168,85,247,0.2)">Experience (${expCount})</div>
+          <div style="font-size:0.85rem;white-space:pre-wrap">${data.experience.split('|')[0] || ''} ...</div>
+        </div>` : ''}
+
+        <div style="margin-bottom:15px">
+          <div style="font-weight:700;font-size:0.9rem;text-transform:uppercase;color:var(--clr-purple-light);margin-bottom:8px;border-bottom:1px solid rgba(168,85,247,0.2)">Technical Skills</div>
+          <div style="font-size:0.85rem">${data.skills || 'No skills added yet'}</div>
+        </div>
+        
+        <p style="font-size:0.75rem;color:var(--clr-text-muted);font-style:italic">Note: This is a simplified preview. The generated PDF will be fully ATS-formatted.</p>
+      `;
+    }
+
+    function generateResumePDF() {
+      const data = {
+        name:         document.getElementById('r-name').value || studentProfile?.name || 'Student',
+        email:        document.getElementById('r-email').value,
+        phone:        document.getElementById('r-phone').value || studentProfile?.phone || '',
+        college:      document.getElementById('r-college').value || 'College Name',
+        branch:       document.getElementById('r-branch').value || studentProfile?.branch || '',
+        cgpa:         document.getElementById('r-cgpa').value || studentProfile?.cgpa || '',
+        year:         document.getElementById('r-year').value || studentProfile?.batch_year || '',
+        skills:       wizSkills.join(', ') || (Array.isArray(studentProfile?.skills) ? studentProfile.skills.join(', ') : ''),
+        linkedin:     document.getElementById('r-linkedin').value || studentProfile?.linkedin || '',
+        github:       document.getElementById('r-github').value || studentProfile?.github || '',
+        portfolio:    document.getElementById('r-portfolio').value || '',
+        summary:      document.getElementById('r-summary').value || '',
+        tenth:        document.getElementById('r-tenth').value,
+        twelfth:      document.getElementById('r-twelfth').value,
+        projects:     document.getElementById('r-projects').value,
+        experience:   document.getElementById('r-experience').value,
+        achievements: document.getElementById('r-achievements').value
+      };
+      const html = generateResumeHTML(data);
+      const win = window.open('','_blank');
+      win.document.write(html);
+      win.document.close();
+      setTimeout(() => { if (!win.closed) win.print(); }, 800);
+    }
+
+    function generateResumeHTML(d) {
+      const parseList = (text, divider = '|') => {
+        if (!text) return [];
+        return text.split('\n').filter(l => l.trim()).map(l => {
+          const parts = l.split(divider).map(p => p.trim());
+          return parts;
+        });
+      };
+
+      const experience = parseList(d.experience);
+      const projects = parseList(d.projects);
+
+      return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>${d.name} - Professional Resume</title>
+  <style>
+    @page { margin: 0.5in; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family: "Times New Roman", Times, serif; color: #000; padding: 40px; font-size: 11pt; line-height: 1.4; background: #fff; }
+    h1 { font-size: 20pt; text-align: center; text-transform: uppercase; margin-bottom: 5pt; font-weight: normal; }
+    .contact-info { text-align: center; font-size: 10pt; margin-bottom: 15pt; border-bottom: 1px solid #000; padding-bottom: 10pt; }
+    .contact-info span:not(:last-child):after { content: " | "; padding: 0 5pt; }
+    .section { margin-bottom: 12pt; }
+    .section-header { font-size: 12pt; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #000; margin-bottom: 6pt; }
+    .entry { margin-bottom: 8pt; }
+    .entry-header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 2pt; }
+    .entry-subhead { display: flex; justify-content: space-between; font-style: italic; margin-bottom: 3pt; font-size: 10.5pt; }
+    .bullet-list { margin-left: 20pt; list-style-type: disc; }
+    .bullet-list li { margin-bottom: 2pt; }
+    .skills-text { font-size: 10.5pt; }
+    p { margin-bottom: 5pt; }
+    a { color: #000; text-decoration: none; }
+    @media print { body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <h1>${d.name}</h1>
+  <div class="contact-info">
+    <span>${d.email}</span>
+    ${d.phone ? `<span>${d.phone}</span>` : ''}
+    ${d.linkedin ? `<span>[LinkedIn](${d.linkedin})</span>` : ''}
+    ${d.github ? `<span>[GitHub](${d.github})</span>` : ''}
+    ${d.portfolio ? `<span>[Portfolio](${d.portfolio})</span>` : ''}
+  </div>
+
+  ${d.summary ? `
+  <div class="section">
+    <div class="section-header">Professional Summary</div>
+    <p>${d.summary}</p>
+  </div>` : ''}
+
+  <div class="section">
+    <div class="section-header">Education</div>
+    <div class="entry">
+      <div class="entry-header">
+        <span>${d.college}</span>
+        <span>${d.year}</span>
+      </div>
+      <div class="entry-subhead">
+        <span>${d.branch}</span>
+        <span>CGPA: ${d.cgpa}</span>
+      </div>
+      ${d.tenth ? `<div style="font-size:10pt">Class X: ${d.tenth} | Class XII: ${d.twelfth}</div>` : ''}
+    </div>
+  </div>
+
+  ${experience.length > 0 ? `
+  <div class="section">
+    <div class="section-header">Professional Experience</div>
+    ${experience.map(exp => `
+      <div class="entry">
+        <div class="entry-header">
+          <span>${exp[0] || ''}</span>
+          <span>${exp[2] || ''}</span>
+        </div>
+        <div class="entry-subhead">
+          <span>${exp[1] || ''}</span>
+        </div>
+        ${exp[3] ? `<ul class="bullet-list"><li>${exp[3].replace(/\. /g, '.</li><li>')}</li></ul>` : ''}
+      </div>
+    `).join('')}
+  </div>` : ''}
+
+  ${projects.length > 0 ? `
+  <div class="section">
+    <div class="section-header">Technical Projects</div>
+    ${projects.map(proj => `
+      <div class="entry">
+        <div class="entry-header">
+          <span>${proj[0] || ''}</span>
+          <span>${proj[1] || ''}</span>
+        </div>
+        ${proj[2] ? `<ul class="bullet-list"><li>${proj[2].replace(/\. /g, '.</li><li>')}</li></ul>` : ''}
+      </div>
+    `).join('')}
+  </div>` : ''}
+
+  <div class="section">
+    <div class="section-header">Technical Skills</div>
+    <div class="skills-text"><strong>Languages/Frameworks:</strong> ${d.skills}</div>
+  </div>
+
+  ${d.achievements ? `
+  <div class="section">
+    <div class="section-header">Awards & Certifications</div>
+    <ul class="bullet-list">
+      ${d.achievements.split('|').map(a => `<li>${a.trim()}</li>`).join('')}
+    </ul>
+  </div>` : ''}
+
+</body>
+</html>`;
+    }
+
+    function prefillResume() {
+      if (!studentProfile) { loadProfile().then(() => { if (studentProfile) fillResumeFromProfile(); }); }
+      else fillResumeFromProfile();
+    }
+
+    function fillResumeFromProfile() {
+      if (!studentProfile) return;
+      document.getElementById('r-name').value = studentProfile.name || '';
+      document.getElementById('r-email').value = studentProfile.email || '';
+      document.getElementById('r-phone').value = studentProfile.phone || '';
+      document.getElementById('r-branch').value = studentProfile.branch || '';
+      document.getElementById('r-cgpa').value = studentProfile.cgpa || '';
+      document.getElementById('r-year').value = studentProfile.batch_year || '';
+      document.getElementById('r-linkedin').value = studentProfile.linkedin || '';
+      document.getElementById('r-github').value = studentProfile.github || '';
+      document.getElementById('r-portfolio').value = studentProfile.portfolio_url || '';
+      
+      // New Resume Wizard Fields
+      document.getElementById('r-tenth').value = studentProfile.tenth_marks || '';
+      document.getElementById('r-twelfth').value = studentProfile.twelfth_marks || '';
+      document.getElementById('r-summary').value = studentProfile.resume_summary || '';
+      document.getElementById('r-experience').value = studentProfile.resume_experience || '';
+      document.getElementById('r-projects').value = studentProfile.resume_projects || '';
+      document.getElementById('r-achievements').value = studentProfile.resume_achievements || '';
+
+      if (Array.isArray(studentProfile.skills)) { wizSkills = [...studentProfile.skills]; renderSkills(); }
+    }
+
+    // ─── MENTORS ─────────────────────────────────────────────
+    async function loadMentors() {
+      const res = await api.get('/public/mentors');
+      if (!res?.ok) return;
+      const mentors = res.data.data;
+      const grid = document.getElementById('mentors-grid');
+      grid.innerHTML = mentors.length === 0
+        ? '<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--clr-text-muted)">No mentors available right now.</div>'
+        : mentors.map(m => `<div class="drive-card">
+            <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
+              <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#10b981,#3b82f6);display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;color:#fff">${fmt.initials(m.name)}</div>
+              <div><div style="font-weight:700">${m.name}</div><div class="text-xs text-muted">${m.designation} @ ${m.company}</div></div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="badge badge-green">Batch ${m.graduation_year}</span>
+              <span class="badge badge-blue">${m.branch||'N/A'}</span>
+              <span class="badge badge-purple">${m.available_slots} slots</span>
+            </div>
+            <p style="font-size:0.8rem;color:var(--clr-text-muted);margin-bottom:12px">${m.bio||'Experienced professional ready to guide juniors.'}</p>
+            ${m.available_slots > 0
+              ? `<button class="btn btn-primary btn-sm ripple w-full" style="justify-content:center" onclick="bookMentor(${m.user_id})">📅 Book Session</button>`
+              : `<button class="btn btn-secondary btn-sm" disabled style="width:100%;justify-content:center">No slots available</button>`}
+          </div>`).join('');
+    }
+
+    async function bookMentor(id) {
+      const sRes = await api.get(`/public/mentor/${id}/slots`);
+      if (!sRes?.ok || sRes.data.data.length === 0) return Toast.info('No available slots from this mentor.');
+      const slot = sRes.data.data[0];
+      const res = await api.post(`/public/mentor/book/${slot.id}`, {});
+      if (res?.ok) Toast.success(`Session booked for ${fmt.datetime(slot.start_time)}!`);
+      else Toast.error(res?.data?.message || 'Booking failed');
+    }
+
+    // ─── REFERRALS ───────────────────────────────────────────
+    async function loadReferrals() {
+      const res = await api.get('/public/referrals');
+      if (!res?.ok) return;
+      const refs = res.data.data;
+      const grid = document.getElementById('referrals-grid');
+      grid.innerHTML = refs.length === 0
+        ? '<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--clr-text-muted)">No referrals posted yet.</div>'
+        : refs.map(r => `<div class="drive-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+              <div><div style="font-weight:700;font-size:0.95rem">${r.title}</div><div style="font-size:0.85rem;color:var(--clr-purple-light)">${r.company}</div></div>
+              <span class="badge badge-purple">${r.job_type}</span>
+            </div>
+            <div style="font-size:0.8rem;color:var(--clr-text-muted);margin-bottom:8px">${r.description||''}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+              ${r.location?`<span class="badge badge-blue">📍 ${r.location}</span>`:''}
+              ${r.salary_range?`<span class="badge badge-green">💰 ${r.salary_range}</span>`:''}
+              ${r.deadline?`<span class="badge badge-yellow">⏰ ${fmt.date(r.deadline)}</span>`:''}
+            </div>
+            <div style="font-size:0.78rem;color:var(--clr-text-muted);margin-bottom:12px">Shared by <strong>${r.alumni_name}</strong> · ${r.alumni_company}</div>
+            ${r.apply_link?`<a href="${r.apply_link}" target="_blank" class="btn btn-primary btn-sm btn-shimmer" style="display:inline-flex;width:100%;justify-content:center">Apply &rarr;</a>`:
+            '<button class="btn btn-secondary btn-sm" disabled style="width:100%">No link provided</button>'}
+          </div>`).join('');
+    }
+
+    // ─── VÆLIQ-QR VERIFICATION ──────────────────────────────────
+    async function loadVerificationStatus() {
+      const res = await api.get('/student/verification-status');
+      if (!res?.ok) return;
+      const { qr_code, score, certifications } = res.data;
+      
+      const qrDisplay = document.getElementById('qr-display');
+      const qrPlaceholder = document.getElementById('qr-placeholder');
+      const dlBtn = document.getElementById('download-qr-btn');
+      const scoreBadge = document.getElementById('verification-score-badge');
+
+      if (qr_code) {
+        qrDisplay.src = qr_code;
+        qrDisplay.style.display = 'block';
+        qrPlaceholder.style.display = 'none';
+        dlBtn.style.display = 'flex';
+        scoreBadge.style.display = 'block';
+        document.getElementById('v-score').textContent = score;
+      }
+
+      const tbody = document.getElementById('v-history-tbody');
+      tbody.innerHTML = certifications.length === 0
+        ? '<tr><td colspan="3" style="text-align:center;padding:20px;color:var(--clr-text-muted)">No history yet.</td></tr>'
+        : certifications.map(c => `<tr>
+            <td style="font-weight:600;font-size:0.85rem">${c.title}</td>
+            <td class="text-sm">${c.issuer}</td>
+            <td>${fmt.statusBadge(c.verification_status)}</td>
+          </tr>`).join('');
+    }
+
+    function handleCertFile(input) {
+      const label = document.getElementById('v-file-label');
+      if (input.files?.[0]) label.textContent = `📄 ${input.files[0].name}`;
+      else label.textContent = 'Click to upload certificate';
+    }
+
+    async function submitVerification() {
+      const btn = document.getElementById('verify-btn');
+      const companyId = document.getElementById('v-company').value;
+      const title = document.getElementById('v-title').value;
+      const issuer = document.getElementById('v-issuer').value;
+      const file = document.getElementById('v-file').files[0];
+
+      if (!companyId || !title || !issuer || !file) {
+        return Toast.error("All fields including certificate upload are required!");
+      }
+
+      btn.disabled = true;
+      btn.textContent = "🛡️ Validating Credential...";
+
+      const formData = new FormData();
+      formData.append('certificate', file);
+      formData.append('company_id', companyId);
+      formData.append('title', title);
+      formData.append('issuer', issuer);
+
+      // Using raw fetch for FormData handling
+      try {
+        const response = await fetch('/api/student/verify', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${Auth.getToken()}` },
+          body: formData
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+          Toast.success(result.message);
+          loadVerificationStatus();
+        } else {
+          Toast.error(result.message || "Verification failed");
+          if (result.errors) {
+            result.errors.forEach(e => Toast.warning(e));
+          }
+        }
+      } catch (err) {
+        Toast.error("Security/Network error during validation.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Verify & Generate QR →";
+      }
+    }
+
+    function downloadQR() {
+      const qrImg = document.getElementById('qr-display');
+      const link = document.createElement('a');
+      link.href = qrImg.src;
+      link.download = 'VAELIQ-QR-Verified-ID.png';
+      link.click();
+    }
+
+    // ─── BOOT ────────────────────────────────────────────────
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadProfile();
+      switchTab('drives');
+      loadNotifications();
+    });
+  </script>
+</body>
+</html>

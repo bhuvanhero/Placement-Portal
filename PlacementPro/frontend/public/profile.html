@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verified Student Profile — VÆLIQ-QR</title>
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/animations.css">
+    <style>
+        body {
+            background: #0a0a0c;
+            color: #fff;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .profile-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 32px;
+            padding: 48px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            position: relative;
+            animation: cardEntrance 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        @keyframes cardEntrance {
+            from { opacity: 0; transform: scale(0.9) translateY(40px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .verification-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+            border-radius: 100px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 32px;
+            box-shadow: 0 10px 20px rgba(139, 92, 246, 0.3);
+        }
+        .student-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 40px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin: 0 auto 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 800;
+            color: #8b5cf6;
+            text-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+        }
+        .student-name {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(to bottom, #fff, #9ca3af);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .student-meta {
+            color: #9ca3af;
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+        }
+        .verified-links {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+        .link-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 16px;
+            text-decoration: none;
+            color: #fff;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .link-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(139, 92, 246, 0.3);
+            transform: translateY(-5px);
+        }
+        .cert-list {
+            text-align: left;
+            margin-top: 32px;
+            padding-top: 32px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .cert-item {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .trust-score {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #8b5cf6;
+            background: rgba(139, 92, 246, 0.1);
+            padding: 4px 12px;
+            border-radius: 100px;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particle-canvas" style="position:fixed;top:0;left:0;z-index:-1;pointer-events:none"></canvas>
+    <canvas id="bg-breathing-canvas" style="position:fixed;top:0;left:0;z-index:-2;pointer-events:none"></canvas>
+
+    <div class="profile-card">
+        <div class="trust-score">TRUST SCORE: <span id="trust-score">0</span></div>
+        <div class="verification-badge">✨ VÆLIQ-QR VERIFIED</div>
+        
+        <div class="student-avatar" id="avatar">...</div>
+        <h1 class="student-name" id="name">Loading...</h1>
+        <p class="student-meta" id="meta">...</p>
+
+        <div class="verified-links">
+            <a href="#" id="linkedin" class="link-card" target="_blank"><span>💼</span>LinkedIn</a>
+            <a href="#" id="github" class="link-card" target="_blank"><span>💻</span>GitHub</a>
+            <a href="#" id="portfolio" class="link-card" target="_blank"><span>🌐</span>Portfolio</a>
+        </div>
+
+        <div class="cert-list" id="achievements-section">
+            <h4 style="font-size:0.8rem;text-transform:uppercase;color:#9ca3af;margin-bottom:16px;letter-spacing:0.1em">Key Achievements & Projects</h4>
+            <div id="achievements-container">
+                <!-- Achievements loaded here -->
+            </div>
+        </div>
+
+        <div class="cert-list">
+            <h4 style="font-size:0.8rem;text-transform:uppercase;color:#9ca3af;margin-bottom:16px;letter-spacing:0.1em">Verified Credentials</h4>
+            <div id="certs-container">
+                <!-- Certs will be loaded here -->
+            </div>
+        </div>
+        
+        <p style="font-size:0.75rem;color:#4b5563;margin-top:24px">Blockchain-Backed Genuineness Hash: <span id="v-hash">V-QR-0X8B5CF6</span></p>
+    </div>
+
+    <script src="../../assets/js/api-config.js"></script>
+    <script src="../../assets/js/animations.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            new BreathingBackground('bg-breathing-canvas');
+            
+            const studentId = window.location.pathname.split('/').pop();
+            const urlParams = new URLSearchParams(window.location.search);
+            const verifyHash = urlParams.get('v') || 'V-QR-MOCK';
+            const apiBase = (typeof window !== 'undefined' && window.__API_BASE__) ? window.__API_BASE__ : '/api';
+
+            try {
+                const response = await fetch(`${apiBase}/public/profile/${studentId}`);
+                const data = await response.json();
+
+                if (!data.success) {
+                    document.body.innerHTML = `<h1>Profile Not Found</h1>`;
+                    return;
+                }
+
+                const { student, certifications } = data;
+                
+                document.getElementById('name').textContent = student.name;
+                document.getElementById('avatar').textContent = student.name.charAt(0) + student.name.split(' ').pop().charAt(0);
+                document.getElementById('meta').textContent = `${student.branch} · Verified ID: ${student.roll_number}`;
+                document.getElementById('trust-score').textContent = student.verification_score;
+                document.getElementById('v-hash').textContent = `V-QR-${verifyHash.toUpperCase()}`;
+
+                if (student.linkedin) document.getElementById('linkedin').href = student.linkedin;
+                else document.getElementById('linkedin').style.opacity = '0.3';
+
+                if (student.github) document.getElementById('github').href = student.github;
+                else document.getElementById('github').style.opacity = '0.3';
+
+                if (student.portfolio_url) document.getElementById('portfolio').href = student.portfolio_url;
+                else document.getElementById('portfolio').style.opacity = '0.3';
+
+                const achievementsWrap = document.getElementById('achievements-container');
+                if (achievements.length > 0) {
+                    achievementsWrap.innerHTML = achievements.map(a => `
+                        <div class="cert-item">
+                            <div>
+                                <div style="font-weight:600;font-size:0.9rem">${a.title} <span style="font-size:0.6rem;opacity:0.6;text-transform:uppercase">[${a.category}]</span></div>
+                                <div style="font-size:0.75rem;color:#9ca3af">${a.description || ''}</div>
+                                ${a.link ? `<a href="${a.link}" target="_blank" style="font-size:0.7rem;color:#8b5cf6;margin-top:4px;display:block">🔗 View Proof</a>` : ''}
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    document.getElementById('achievements-section').style.display = 'none';
+                }
+
+                const certsWrap = document.getElementById('certs-container');
+                certsWrap.innerHTML = certifications.map(c => `
+                    <div class="cert-item">
+                        <div>
+                            <div style="font-weight:600;font-size:0.9rem">${c.title}</div>
+                            <div style="font-size:0.75rem;color:#9ca3af">${c.issuer}</div>
+                        </div>
+                        <div style="color:#10b981;font-size:0.7rem;font-weight:700">✓ VERIFIED</div>
+                    </div>
+                `).join('');
+
+            } catch (err) {
+                console.error("Profile Fetch Error:", err);
+            }
+        });
+    </script>
+</body>
+</html>

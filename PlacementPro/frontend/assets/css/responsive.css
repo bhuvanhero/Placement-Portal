@@ -1,0 +1,229 @@
+/* ============================================================
+   PlacementPro — Responsive CSS (Mobile-First)
+   ============================================================ */
+
+/* ─── MOBILE BASE (default) ──────────────────────────────────── */
+.navbar { padding: 14px 20px; }
+.navbar-links { display: none; }
+.navbar-toggle {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 4px;
+}
+.navbar-toggle span {
+  width: 22px; height: 2px;
+  background: var(--clr-text-primary);
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+
+.sidebar { transform: translateX(-100%); width: 240px; z-index: 200; }
+.sidebar.open { transform: translateX(0); box-shadow: 0 0 60px rgba(0,0,0,0.8); }
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 150;
+}
+.sidebar.open ~ .sidebar-overlay,
+.sidebar-overlay.open { display: block; }
+
+#sidebar-toggle { display: none; }
+@media (max-width: 767px) {
+  #sidebar-toggle { display: flex !important; }
+}
+
+.main-content { margin-left: 0; padding: 16px; }
+.stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.hero-section { padding: 80px 20px 60px; }
+.hero-title { font-size: 2.2rem !important; }
+.hero-subtitle { font-size: 1rem !important; }
+
+.data-table { font-size: 0.8rem; }
+.data-table th, .data-table td { padding: 10px 12px; }
+
+.modal { padding: 20px; }
+
+/* ─── TABLET (≥ 640px) ───────────────────────────────────────── */
+@media (min-width: 640px) {
+  .navbar { padding: 14px 28px; }
+  .stats-grid { grid-template-columns: repeat(3, 1fr); }
+  .hero-title { font-size: 3rem !important; }
+  .main-content { padding: 20px; }
+}
+
+/* ─── LAPTOP (≥ 768px) ───────────────────────────────────────── */
+@media (min-width: 768px) {
+  .navbar { padding: 16px 36px; }
+  .navbar-links { display: flex; }
+  .navbar-toggle { display: none; }
+
+  .sidebar { transform: translateX(0); }
+  .sidebar-overlay { display: none !important; }
+  .main-content { margin-left: 260px; padding: 24px; }
+
+  .stats-grid { grid-template-columns: repeat(4, 1fr); }
+  .hero-title { font-size: 3.5rem !important; }
+}
+
+/* ─── DESKTOP (≥ 1024px) ─────────────────────────────────────── */
+@media (min-width: 1024px) {
+  .navbar { padding: 16px 48px; }
+  .hero-title { font-size: 4.5rem !important; }
+  .stats-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .main-content { padding: 32px; }
+}
+
+/* ─── WIDE (≥ 1280px) ────────────────────────────────────────── */
+@media (min-width: 1280px) {
+  .hero-title { font-size: 5rem !important; }
+}
+
+/* ─── TOUCH OPTIMIZATIONS ────────────────────────────────────── */
+@media (hover: none) and (pointer: coarse) {
+  .card:hover    { transform: none; }
+  .btn:hover     { transform: none; }
+  .stat-card:hover { transform: none; }
+  .mouse-glow    { display: none; }
+  
+  .btn, .sidebar-nav-item, .chip, .card, .nav-link { min-height: 44px; }
+  .btn { padding: 13px 22px; }
+}
+
+/* ─── PRINT ──────────────────────────────────────────────────── */
+@media print {
+  .sidebar, .navbar, .mouse-glow, #particle-canvas, .toast-container { display: none; }
+  .main-content { margin-left: 0; }
+  body { background: #fff; color: #000; }
+}
+
+/* ─── HIGH CONTRAST PREFERENCE ───────────────────────────────── */
+@media (prefers-contrast: high) {
+  :root {
+    --clr-border: rgba(255,255,255,0.3);
+    --clr-text-secondary: #d1d5db;
+  }
+}
+
+/* ─── REDUCED MOTION ─────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  #particle-canvas { display: none; }
+  .orb { animation: none; }
+}
+
+/* ─── MOBILE DASHBOARD SPECIFIC ──────────────────────────────── */
+@media (max-width: 767px) {
+  .status-timeline { overflow-x: auto; padding-bottom: 8px; }
+  .status-label { font-size: 0.6rem; }
+  .table-header { flex-direction: column; align-items: flex-start; }
+  .search-box input { width: 140px; }
+  .page-title { font-size: 1.4rem; }
+  .data-table .hide-mobile { display: none; }
+  .modal { border-radius: 16px; }
+  .tab-section-header { margin-bottom: var(--space-md); }
+  .tab-form-grid,
+  .tab-form-grid-full { grid-template-columns: 1fr; }
+}
+
+/* Unified tab layout responsive overrides for all dashboards */
+@media (max-width: 991px) {
+  .tab-profile-grid,
+  .tab-verification-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ─── PROFILE TAB: responsive for all screens ─────────────────── */
+/* Prevent overflow on any viewport */
+.main-content {
+  overflow-x: hidden;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.tab-content {
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Stack profile grid on medium and small screens */
+@media (max-width: 1100px) {
+  .tab-profile-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .profile-tab-sidebar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--space-lg);
+  }
+  .profile-qr-card {
+    flex: 1 1 280px;
+    min-width: 0;
+    max-width: 320px;
+  }
+  .profile-tip-card {
+    flex: 1 1 280px;
+    min-width: 0;
+  }
+}
+
+/* Profile form: 2 cols → 1 col on narrow */
+@media (max-width: 640px) {
+  .profile-form-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .profile-card,
+  .profile-qr-card,
+  .profile-tip-card {
+    padding: var(--space-md);
+  }
+  .profile-tab-sidebar {
+    flex-direction: column;
+  }
+  .profile-qr-card {
+    max-width: 100%;
+  }
+  .profile-qr-container {
+    max-width: 240px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* Extra small: tighter padding, full-width sidebar blocks */
+@media (max-width: 480px) {
+  .profile-tab-wrap {
+    padding: 0;
+  }
+  .profile-card,
+  .profile-qr-card,
+  .profile-tip-card {
+    padding: var(--space-sm) var(--space-md);
+  }
+  .profile-card-title,
+  .profile-qr-title {
+    font-size: 1rem;
+  }
+  .profile-qr-container {
+    max-width: 200px;
+    padding: var(--space-md);
+  }
+  .main-content {
+    padding: 12px;
+  }
+}
+
+/* Large screens: keep two columns, constrain sidebar width */
+@media (min-width: 1101px) {
+  .tab-profile-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  }
+}
